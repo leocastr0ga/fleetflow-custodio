@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
 import { AuthFrame, AuthHeading } from '../../components/auth/AuthFrame'
-import { AuthDivider, AuthField, AuthNotice, AuthOutlineButton, PasswordField } from '../../components/auth/AuthParts'
+import { AuthDivider, AuthField, AuthNotice, PasswordField } from '../../components/auth/AuthParts'
 import { Button } from '../../components/ui/Button'
 import { Checkbox } from '../../components/ui/Checkbox'
 import { useScreenState } from '../../hooks/useScreenState'
@@ -36,8 +36,8 @@ export function SignInPage() {
       </form>
       <AuthDivider label={t('intelligence.auth.or')} />
       <div className="flex flex-col gap-3">
-        <AuthOutlineButton icon="key">{t('intelligence.auth.continueSso')}</AuthOutlineButton>
-        {!error && <AuthOutlineButton icon="aiMail">{t('intelligence.auth.emailLink')}</AuthOutlineButton>}
+        <Button variant="secondary" icon="key" className="h-11 w-full">{t('intelligence.auth.continueSso')}</Button>
+        {!error && <Button variant="secondary" icon="aiMail" className="h-11 w-full">{t('intelligence.auth.emailLink')}</Button>}
       </div>
     </AuthFrame>
   )

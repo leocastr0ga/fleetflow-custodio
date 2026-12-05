@@ -5,7 +5,9 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Icon } from '../icons/Icon'
-import { AiOrb } from '../intelligence/AgentTag'
+import { AiOrb } from '../ui/AgentCard'
+import { Badge } from '../ui/Badge'
+import { Button } from '../ui/Button'
 import { setLanguage } from '../../i18n'
 
 export function AuthFrame({ children, footerLinks = true }: { children: ReactNode; footerLinks?: boolean }) {
@@ -18,14 +20,14 @@ export function AuthFrame({ children, footerLinks = true }: { children: ReactNod
           <Link to="/login" className="focus-ring flex items-center gap-2.5 rounded-sm">
             <span className="inline-flex size-8 items-center justify-center rounded-md bg-inverse"><Icon name="route" size={16} className="text-white" /></span>
             <span className="text-body-md font-semibold text-primary">FleetFlow</span>
-            <span className="rounded-sm bg-ff-brand-500 px-1.5 py-0.5 text-[10px] font-semibold text-white">AI</span>
+            <Badge tone="brand">AI</Badge>
           </Link>
           <p className="text-body-sm text-secondary">
             {t('intelligence.auth.newHere')} <Link to="/screens" className="focus-ring font-medium text-ff-brand-500">{t('intelligence.auth.bookDemo')}</Link>
           </p>
         </header>
         <main className="flex flex-1 items-center justify-center py-10">
-          <div className="w-full max-w-[400px]">{children}</div>
+          <div className="w-full max-w-100">{children}</div>
         </main>
         {footerLinks && (
           <footer className="flex flex-wrap items-center justify-between gap-4 text-caption text-secondary">
@@ -35,16 +37,16 @@ export function AuthFrame({ children, footerLinks = true }: { children: ReactNod
               <span>{t('intelligence.auth.terms')}</span>
               <span>{t('intelligence.auth.status')}</span>
               <span>{t('intelligence.auth.help')}</span>
-              <button type="button" onClick={() => setLanguage(i18n.language === 'ar' ? 'en' : 'ar')} className="focus-ring inline-flex items-center gap-1 rounded-sm hover:text-primary">
-                <Icon name="translate" size={12} />{i18n.language === 'ar' ? 'English' : 'العربية'}
-              </button>
+              <Button variant="ghost" size="sm" icon="translate" onClick={() => setLanguage(i18n.language === 'ar' ? 'en' : 'ar')}>
+                {i18n.language === 'ar' ? 'English' : 'العربية'}
+              </Button>
             </nav>
           </footer>
         )}
       </div>
       <aside aria-label={t('intelligence.auth.product')} className="m-4 hidden overflow-hidden rounded-panel bg-inverse p-12 text-inverse-text lg:flex lg:flex-col">
         <span className="inline-flex w-fit items-center gap-2 rounded-full bg-inverse-2 px-3 py-1.5 text-caption">
-          <AiOrb className="size-3.5" />
+          <AiOrb size={14} />
           {t('intelligence.auth.agentsWatching')}
         </span>
         <h2 className="mt-8 max-w-md text-display-lg text-inverse-text">{t('intelligence.auth.tagline')}</h2>

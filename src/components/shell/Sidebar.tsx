@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { NavLink, useNavigate } from 'react-router'
 import { Icon } from '../icons/Icon'
-import { AiOrb } from '../operations/primitives'
+import { AiOrb } from '../ui/AgentCard'
 import { BrandMark, UserAvatar } from './brand'
 import { CountBadge } from '../ui/Badge'
 import { NAV_GROUPS, type NavItem } from './nav'

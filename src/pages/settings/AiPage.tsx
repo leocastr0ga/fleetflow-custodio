@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SettingsFrame } from '../../components/settings/SettingsFrame'
+import { SaveAction, SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Avatar } from '../../components/ui/Avatar'
+import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { Card, CardHeader } from '../../components/ui/Card'
+import { Card } from '../../components/ui/Card'
+import { ChoiceCard } from '../../components/ui/ChoiceCard'
+import { SegmentedControl } from '../../components/ui/Controls'
 import { Switch } from '../../components/ui/Switch'
-import { Icon } from '../../components/icons/Icon'
 import { AI_CAPABILITIES, LEVELS, type Level } from '../../data'
 import { cn } from '../../lib/cn'
 
@@ -27,7 +29,7 @@ export function AiPage() {
       actions={
         <>
           <Button variant="secondary" icon="shield">{t('settings.actions.viewAuditLog')}</Button>
-          <Button variant="dark" icon="check">{t('settings.actions.saveChanges')}</Button>
+          <SaveAction variant="dark" />
         </>
       }
     >
@@ -44,26 +46,18 @@ export function AiPage() {
               {LEVELS.map((lvl) => {
                 const selected = defaultLevel === lvl
                 return (
-                  <button
-                    key={lvl}
-                    type="button"
-                    role="radio"
-                    aria-checked={selected}
-                    onClick={() => setDefaultLevel(lvl)}
-                    className={cn('focus-ring flex min-h-40 flex-col items-start gap-2 rounded-card border p-4 text-start transition-colors', selected ? 'border-ff-brand-500 bg-ff-ai-50 shadow-brand' : 'border-line bg-subtle hover:bg-muted')}
-                  >
+                  <ChoiceCard key={lvl} selected={selected} onSelect={() => setDefaultLevel(lvl)} className="min-h-40">
                     <LevelBars level={lvl} />
                     <span className="text-h3 text-primary">{t(`settings.ai.levels.${lvl}`)}</span>
                     <span className="text-caption text-secondary">{t(`settings.ai.levelDesc.${lvl}`)}</span>
-                    {lvl === 'approveFirst' && <span className="mt-auto rounded-full bg-surface px-2 py-0.5 text-caption font-medium text-primary">{t('common.default')}</span>}
-                  </button>
+                    {lvl === 'approveFirst' && <Badge className="mt-auto">{t('common.default')}</Badge>}
+                  </ChoiceCard>
                 )
               })}
             </div>
           </div>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.ai.permissions')} description={t('settings.ai.permissionsHint')} action={<Button variant="ghost" size="sm" icon="refresh">{t('settings.ai.resetRecommended')}</Button>} />
+          <Card tone="subtle" title={t('settings.ai.permissions')} description={t('settings.ai.permissionsHint')} action={<Button variant="ghost" size="sm" icon="refresh">{t('settings.ai.resetRecommended')}</Button>}>
             <ul className="flex flex-col gap-3">
               {AI_CAPABILITIES.map((cap) => (
                 <li key={cap.key} className="rounded-card bg-surface p-4">
@@ -73,24 +67,13 @@ export function AiPage() {
                       <div className="text-caption text-secondary">{cap.agent}</div>
                     </div>
                   </div>
-                  <div role="radiogroup" aria-label={t(`settings.ai.cap.${cap.key}`)} className="flex flex-wrap gap-1 rounded-full bg-subtle p-1">
-                    {LEVELS.map((lvl) => {
-                      const selected = capLevels[cap.key] === lvl
-                      return (
-                        <button
-                          key={lvl}
-                          type="button"
-                          role="radio"
-                          aria-checked={selected}
-                          onClick={() => setCapLevels((prev) => ({ ...prev, [cap.key]: lvl }))}
-                          className={cn('focus-ring inline-flex h-8 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-full px-3 text-body-sm transition-colors', selected ? 'bg-surface font-medium text-primary shadow' : 'text-secondary hover:text-primary')}
-                        >
-                          {lvl === 'approveFirst' && <Icon name="lock" size={12} />}
-                          {t(`settings.ai.levels.${lvl}`)}
-                        </button>
-                      )
-                    })}
-                  </div>
+                  <SegmentedControl
+                    label={t(`settings.ai.cap.${cap.key}`)}
+                    value={capLevels[cap.key]}
+                    onValueChange={(lvl) => setCapLevels((prev) => ({ ...prev, [cap.key]: lvl }))}
+                    options={LEVELS.map((lvl) => ({ value: lvl, label: t(`settings.ai.levels.${lvl}`), icon: lvl === 'approveFirst' ? 'lock' : undefined }))}
+                    className="w-full"
+                  />
                 </li>
               ))}
             </ul>
@@ -98,17 +81,16 @@ export function AiPage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <div className="flex items-center justify-between gap-4 rounded-card bg-inverse p-5 text-inverse-text">
+          <Card tone="inverse" className="flex items-center justify-between gap-4">
             <div className="min-w-0">
               <div className="text-h2">{t('settings.ai.running')}</div>
               <div className="text-caption text-inverse-muted">{t('settings.ai.runningHint')}</div>
               <p className="mt-2 text-body-sm text-inverse-muted">{t('settings.ai.runningBody')}</p>
             </div>
             <Switch defaultChecked label={t('settings.ai.running')} />
-          </div>
+          </Card>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.ai.whoApproves')} description={t('settings.ai.whoApprovesHint')} />
+          <Card tone="subtle" title={t('settings.ai.whoApproves')} description={t('settings.ai.whoApprovesHint')}>
             <ul className="flex flex-col">
               {APPROVERS.map((a) => (
                 <li key={a.key} className="flex items-center gap-3 border-b border-line py-3 last:border-b-0">

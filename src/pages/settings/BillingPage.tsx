@@ -1,19 +1,18 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { Card, CardHeader } from '../../components/ui/Card'
-import { Dialog } from '../../components/ui/Dialog'
+import { Card } from '../../components/ui/Card'
+import { DataTable, type Column } from '../../components/ui/DataTable'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { KeyValueRow } from '../../components/ui/KeyValueRow'
 import { MetricTile } from '../../components/ui/MetricTile'
+import { Modal } from '../../components/ui/Modal'
 import { RadioGroup } from '../../components/ui/RadioGroup'
-import { Table, type Column } from '../../components/ui/Table'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { useScreenState } from '../../hooks/useScreenState'
 import { INVOICES } from '../../data'
-import { cn } from '../../lib/cn'
 
 type Invoice = (typeof INVOICES)[number]
 
@@ -47,7 +46,7 @@ export function BillingPage() {
       ) : (
         <section className="flex flex-col gap-6">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-            <Card tone="inverse" className="flex flex-col gap-5 p-6">
+            <Card tone="inverse" className="flex flex-col gap-5">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="text-overline uppercase text-inverse-muted">{t('settings.billing.planRegion')}</div>
@@ -61,8 +60,7 @@ export function BillingPage() {
               </div>
             </Card>
 
-            <Card tone="subtle">
-              <CardHeader title={t('settings.billing.usage')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd>{t('settings.billing.usageHistory')}</Button>} />
+            <Card tone="subtle" title={t('settings.billing.usage')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd>{t('settings.billing.usageHistory')}</Button>}>
               <div className="grid grid-cols-2 gap-5">
                 <MetricTile label={t('settings.billing.metrics.shipments')} value="1,284" sub="of 2,000" />
                 <MetricTile label={t('settings.billing.metrics.drivers')} value="64" sub="of 80" />
@@ -77,11 +75,10 @@ export function BillingPage() {
               <h3 className="text-h2 text-primary">{t('settings.billing.invoices')}</h3>
               <Button variant="ghost" size="sm">{t('settings.billing.viewAll')}</Button>
             </div>
-            <Table columns={columns} rows={INVOICES} rowKey={(i) => i.id} caption={t('settings.billing.invoices')} />
+            <DataTable columns={columns} rows={INVOICES} rowKey={(i) => i.id} caption={t('settings.billing.invoices')} />
           </Card>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.billing.paymentDetails')} />
+          <Card tone="subtle" title={t('settings.billing.paymentDetails')}>
             <dl>
               <KeyValueRow label={t('settings.billing.card')} value="Visa •••• 4417 · exp. 12/28" />
               <KeyValueRow label={t('settings.billing.billingEmail')} value={t('settings.billing.billingEmailValue')} />
@@ -90,7 +87,7 @@ export function BillingPage() {
         </section>
       )}
 
-      <Dialog
+      <Modal
         open={modal.isOpen('change-plan')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.billing.compareTitle')}
@@ -98,24 +95,36 @@ export function BillingPage() {
         size="lg"
         footer={<Button variant="ghost" onClick={modal.close}>{t('common.close')}</Button>}
       >
-        <div className="mb-4">
-          <RadioGroup label={t('settings.billing.compareTitle')} value="yearly" onValueChange={() => undefined} options={[{ value: 'monthly', label: t('settings.billing.monthly') }, { value: 'yearly', label: t('settings.billing.yearly') }]} />
-        </div>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <PlanCard name="Growth" price="$1,650" action={<Button variant="secondary" size="sm">{t('settings.billing.switchGrowth')}</Button>} />
-          <PlanCard name="Scale" price="$2,640" current action={<Button variant="secondary" size="sm" disabled>{t('settings.billing.scaleCurrent')}</Button>} />
-        </div>
-      </Dialog>
+        <ChangePlanFlow />
+      </Modal>
     </SettingsFrame>
   )
 }
 
-function PlanCard({ name, price, current, action }: { name: string; price: string; current?: boolean; action: ReactNode }) {
+/** Body of the change-plan modal: billing period and the two plans. */
+function ChangePlanFlow() {
+  const { t } = useTranslation()
+  const [period, setPeriod] = useState('yearly')
   return (
-    <div className={cn('flex flex-col gap-3 rounded-card border p-4', current ? 'border-ff-brand-500 bg-ff-ai-50' : 'border-line bg-surface')}>
+    <>
+      <div className="mb-4">
+        <RadioGroup label={t('settings.billing.compareTitle')} value={period} onValueChange={setPeriod} options={[{ value: 'monthly', label: t('settings.billing.monthly') }, { value: 'yearly', label: t('settings.billing.yearly') }]} />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <PlanOption name="Growth" price="$1,650" action={<Button variant="secondary" size="sm">{t('settings.billing.switchGrowth')}</Button>} />
+        <PlanOption name="Scale" price="$2,640" current action={<Button variant="secondary" size="sm" disabled>{t('settings.billing.scaleCurrent')}</Button>} />
+      </div>
+    </>
+  )
+}
+
+/** One plan in the change-plan modal: a surface Card, brand-tinted when it is the current plan. */
+function PlanOption({ name, price, current, action }: { name: string; price: string; current?: boolean; action: ReactNode }) {
+  return (
+    <Card tone={current ? 'brand' : 'surface'} className="flex flex-col gap-3">
       <div className="text-h3 text-primary">{name}</div>
       <div className="text-metric-md tabular text-primary">{price}<span className="text-caption text-secondary"> / mo</span></div>
       <div className="mt-auto">{action}</div>
-    </div>
+    </Card>
   )
 }

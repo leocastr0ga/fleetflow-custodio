@@ -2,10 +2,11 @@ import { useTranslation } from 'react-i18next'
 import { SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Dialog } from '../../components/ui/Dialog'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { Modal } from '../../components/ui/Modal'
 import { Select } from '../../components/ui/Select'
 import { Switch } from '../../components/ui/Switch'
-import { Table, type Column } from '../../components/ui/Table'
+import { useToast } from '../../components/ui/Toast'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { AUDIT_EVENTS, RETENTION } from '../../data'
 
@@ -16,6 +17,7 @@ const YEAR_OPTIONS = ['1', '2', '3', '5', '7'].map((y) => ({ value: y, label: `$
 export function AuditPage() {
   const { t } = useTranslation()
   const modal = useOverlayParam('modal')
+  const { toast } = useToast()
   const anyOption = { value: 'any', label: t('settings.audit.any') }
 
   const columns: Column<AuditEvent>[] = [
@@ -49,7 +51,7 @@ export function AuditPage() {
             <Select value="all" onValueChange={() => undefined} label={t('settings.audit.type')} options={[{ value: 'all', label: t('settings.audit.type') }, anyOption]} />
             <Select value="any" onValueChange={() => undefined} label={t('settings.audit.source')} options={[anyOption]} />
           </div>
-          <Table columns={columns} rows={AUDIT_EVENTS} rowKey={(e) => `${e.time}-${e.action}`} caption={t('settings.audit.table')} />
+          <DataTable columns={columns} rows={AUDIT_EVENTS} rowKey={(e) => `${e.time}-${e.action}`} caption={t('settings.audit.table')} />
           <nav aria-label={t('common.pagination')} className="flex items-center justify-end gap-1 border-t border-line px-4 py-3 text-body-sm">
             <Button variant="ghost" size="sm" disabled>{t('common.previous')}</Button>
             <Button variant="ghost" size="sm" aria-current="page">1</Button>
@@ -62,29 +64,37 @@ export function AuditPage() {
         </Card>
       </section>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('retention')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.audit.retentionTitle')}
         description={t('settings.audit.retentionDescription')}
-        footer={<><Button variant="ghost" onClick={modal.close}>{t('common.cancel')}</Button><Button variant="primary" onClick={modal.close}>{t('common.save')}</Button></>}
+        footer={<><Button variant="ghost" onClick={modal.close}>{t('common.cancel')}</Button><Button variant="primary" onClick={() => { modal.close(); toast({ title: t('common.saved') }) }}>{t('common.save')}</Button></>}
       >
-        <div className="flex flex-col gap-4">
-          {RETENTION.map((r) => (
-            <div key={r.key} className="flex items-center justify-between gap-4 border-b border-line pb-4 last:border-b-0">
-              <span className="text-body-md text-primary">{t(`settings.audit.${r.key}`)}</span>
-              <Select value={String(r.years)} onValueChange={() => undefined} label={t(`settings.audit.${r.key}`)} options={YEAR_OPTIONS} />
-            </div>
-          ))}
-          <div className="flex items-center justify-between gap-4 pt-1">
-            <div>
-              <div className="text-body-md font-medium text-primary">{t('settings.audit.legalHold')}</div>
-              <div className="text-caption text-secondary">{t('settings.audit.legalHoldHint')}</div>
-            </div>
-            <Switch defaultChecked={false} label={t('settings.audit.legalHold')} />
-          </div>
-        </div>
-      </Dialog>
+        <RetentionPolicyFlow />
+      </Modal>
     </SettingsFrame>
+  )
+}
+
+/** Body of the retention-policy modal. */
+function RetentionPolicyFlow() {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-col gap-4">
+      {RETENTION.map((r) => (
+        <div key={r.key} className="flex items-center justify-between gap-4 border-b border-line pb-4 last:border-b-0">
+          <span className="text-body-md text-primary">{t(`settings.audit.${r.key}`)}</span>
+          <Select value={String(r.years)} onValueChange={() => undefined} label={t(`settings.audit.${r.key}`)} options={YEAR_OPTIONS} />
+        </div>
+      ))}
+      <div className="flex items-center justify-between gap-4 pt-1">
+        <div>
+          <div className="text-body-md font-medium text-primary">{t('settings.audit.legalHold')}</div>
+          <div className="text-caption text-secondary">{t('settings.audit.legalHoldHint')}</div>
+        </div>
+        <Switch defaultChecked={false} label={t('settings.audit.legalHold')} />
+      </div>
+    </div>
   )
 }

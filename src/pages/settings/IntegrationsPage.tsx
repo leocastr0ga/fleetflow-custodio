@@ -1,25 +1,28 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SettingsFrame } from '../../components/settings/SettingsFrame'
-import { Badge, type Tone } from '../../components/ui/Badge'
+import { Badge, StatusBadge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Dialog } from '../../components/ui/Dialog'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { Field } from '../../components/ui/Field'
+import { Modal } from '../../components/ui/Modal'
 import { Select } from '../../components/ui/Select'
 import { TextField } from '../../components/ui/TextField'
 import { Icon, type IconProps } from '../../components/icons/Icon'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { INTEGRATIONS } from '../../data'
-import { cn } from '../../lib/cn'
+import type { StatusKey } from '../../components/ui/status'
 
 const CATEGORY_ICON: Record<(typeof INTEGRATIONS)[number]['category'], IconProps['name']> = {
   eld: 'steering', routing: 'route', road: 'road', crm: 'building', email: 'mail', sms: 'phone', accounting: 'bank', fleet: 'creditCard', chat: 'messages',
 }
 
-const STATUS: Record<(typeof INTEGRATIONS)[number]['status'], { tone: Tone; icon: IconProps['name']; label: string; action: string }> = {
-  connected: { tone: 'success', icon: 'checkCircle', label: 'statusConnected', action: 'common.manage' },
-  attention: { tone: 'warning', icon: 'warningCircle', label: 'statusAttention', action: 'common.reconnect' },
-  available: { tone: 'neutral', icon: 'plus', label: 'statusAvailable', action: 'common.connect' },
+/** Integration status -> shared status key (tone and icon come from ui/status.ts), label and card action. */
+const STATUS: Record<(typeof INTEGRATIONS)[number]['status'], { key: StatusKey; label: string; action: string }> = {
+  connected: { key: 'connected', label: 'statusConnected', action: 'common.manage' },
+  attention: { key: 'attention', label: 'statusAttention', action: 'common.reconnect' },
+  available: { key: 'integrationAvailable', label: 'statusAvailable', action: 'common.connect' },
 }
 
 const CATEGORY_FILTERS = ['all', 'eld', 'accounting', 'loadBoards', 'messaging', 'visibility'] as const
@@ -39,7 +42,6 @@ const API_KEYS = [
 export function IntegrationsPage() {
   const { t } = useTranslation()
   const modal = useOverlayParam('modal')
-  const [category, setCategory] = useState<(typeof CATEGORY_FILTERS)[number]>('all')
   const connected = INTEGRATIONS.filter((i) => i.status === 'connected').length
   const attention = INTEGRATIONS.filter((i) => i.status === 'attention').length
 
@@ -69,12 +71,12 @@ export function IntegrationsPage() {
           {INTEGRATIONS.map((item) => {
             const s = STATUS[item.status]
             return (
-              <Card key={item.key} tone="subtle" className="flex flex-col gap-4 p-5">
+              <Card key={item.key} tone="subtle" className="flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-3">
                   <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-rail bg-inverse text-white">
                     <Icon name={CATEGORY_ICON[item.category]} size={20} />
                   </span>
-                  <Badge tone={s.tone} icon={s.icon}>{t(`settings.integrations.${s.label}`)}</Badge>
+                  <StatusBadge status={s.key}>{t(`settings.integrations.${s.label}`)}</StatusBadge>
                 </div>
                 <div>
                   <div className="text-h3 text-primary">{item.name}</div>
@@ -98,7 +100,7 @@ export function IntegrationsPage() {
         </Card>
       </section>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('add')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.integrations.addTitle')}
@@ -106,61 +108,78 @@ export function IntegrationsPage() {
         size="lg"
         footer={<Button variant="ghost" onClick={modal.close}>{t('common.close')}</Button>}
       >
-        <div role="group" aria-label={t('settings.integrations.addTitle')} className="mb-4 flex flex-wrap gap-2">
-          {CATEGORY_FILTERS.map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={category === c}
-              onClick={() => setCategory(c)}
-              className={cn('focus-ring h-8 rounded-full border px-3 text-body-sm', category === c ? 'border-ff-brand-500 bg-ff-brand-50 text-ff-brand-600' : 'border-strong bg-surface text-secondary hover:text-primary')}
-            >
-              {t(`settings.integrations.categories.${c}`)}
-            </button>
-          ))}
-        </div>
-        <ul className="flex flex-col">
-          {INTEGRATIONS.filter((i) => category === 'all' || FILTER_TO_CATEGORY[category] === i.category).map((item) => (
-            <li key={item.key} className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0">
-              <div className="min-w-0">
-                <div className="text-body-md font-medium text-primary">{item.name}</div>
-                <div className="truncate text-caption text-secondary">{t(`settings.integrations.desc.${item.key}`)}</div>
-              </div>
-              <Button variant="secondary" size="sm">{t('common.connect')}</Button>
-            </li>
-          ))}
-        </ul>
-      </Dialog>
+        <AddIntegrationFlow />
+      </Modal>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('api-keys')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.integrations.keysTitle')}
         description={t('settings.integrations.keysDescription')}
         footer={<Button variant="ghost" onClick={modal.close}>{t('common.close')}</Button>}
       >
-        <ul className="mb-5 flex flex-col">
-          {API_KEYS.map((k) => (
-            <li key={k.id} className="flex items-center justify-between gap-3 border-b border-line py-3">
-              <div className="min-w-0">
-                <div className="truncate text-body-md font-medium text-primary">{k.name}</div>
-                <div className="text-caption text-secondary">{k.created}</div>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="secondary" size="sm" icon="refresh">{t('settings.integrations.rotate')}</Button>
-                <Button variant="ghost" size="sm">{t('settings.integrations.revoke')}</Button>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label={t('settings.integrations.keyName')} placeholder="Dispatch sync · staging" />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-body-sm font-medium text-primary">{t('settings.integrations.expiry')}</span>
-            <Select value="90" onValueChange={() => undefined} label={t('settings.integrations.expiry')} className="w-full" options={[{ value: '90', label: t('settings.integrations.expiry90') }]} />
-          </div>
-        </div>
-      </Dialog>
+        <ApiKeysFlow />
+      </Modal>
     </SettingsFrame>
+  )
+}
+
+/** Body of the add-integration modal: category filter and the connector list. */
+function AddIntegrationFlow() {
+  const { t } = useTranslation()
+  const [category, setCategory] = useState<(typeof CATEGORY_FILTERS)[number]>('all')
+  return (
+    <>
+      <SegmentedControl
+        label={t('settings.integrations.addTitle')}
+        value={category}
+        onValueChange={setCategory}
+        options={CATEGORY_FILTERS.map((c) => ({ value: c, label: t(`settings.integrations.categories.${c}`) }))}
+        className="mb-4"
+      />
+      <ul className="flex flex-col">
+        {INTEGRATIONS.filter((i) => category === 'all' || FILTER_TO_CATEGORY[category] === i.category).map((item) => (
+          <li key={item.key} className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0">
+            <div className="min-w-0">
+              <div className="text-body-md font-medium text-primary">{item.name}</div>
+              <div className="truncate text-caption text-secondary">{t(`settings.integrations.desc.${item.key}`)}</div>
+            </div>
+            <Button variant="secondary" size="sm">{t('common.connect')}</Button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/** Body of the API-keys modal: existing keys and the new-key form. */
+function ApiKeysFlow() {
+  const { t } = useTranslation()
+  const [expiry, setExpiry] = useState('90')
+  return (
+    <>
+      <ul className="mb-5 flex flex-col">
+        {API_KEYS.map((k) => (
+          <li key={k.id} className="flex items-center justify-between gap-3 border-b border-line py-3">
+            <div className="min-w-0">
+              <div className="truncate text-body-md font-medium text-primary">{k.name}</div>
+              <div className="text-caption text-secondary">{k.created}</div>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="secondary" size="sm" icon="refresh">{t('settings.integrations.rotate')}</Button>
+              <Button variant="ghost" size="sm">{t('settings.integrations.revoke')}</Button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label={t('settings.integrations.keyName')}>
+          <TextField placeholder="Dispatch sync · staging" />
+        </Field>
+        <Field label={t('settings.integrations.expiry')}>
+          <Select value={expiry} onValueChange={setExpiry} label={t('settings.integrations.expiry')} className="w-full" options={[{ value: '90', label: t('settings.integrations.expiry90') }]} />
+        </Field>
+      </div>
+    </>
   )
 }

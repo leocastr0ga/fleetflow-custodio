@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next'
-import { SettingsFrame } from '../../components/settings/SettingsFrame'
+import { SaveAction, SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { Card, CardHeader } from '../../components/ui/Card'
+import { Card } from '../../components/ui/Card'
 import { Switch } from '../../components/ui/Switch'
 import { Icon } from '../../components/icons/Icon'
 import { SESSIONS } from '../../data'
@@ -15,7 +15,7 @@ export function SecurityPage() {
       actions={
         <>
           <Button variant="secondary" icon="file">{t('settings.actions.securityReport')}</Button>
-          <Button variant="primary" icon="check">{t('settings.actions.saveChanges')}</Button>
+          <SaveAction />
         </>
       }
     >
@@ -26,8 +26,7 @@ export function SecurityPage() {
             <p className="mt-0.5 text-body-md text-secondary">{t('settings.security.description')}</p>
           </div>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.security.sso')} description={t('settings.security.ssoHint')} action={<Switch defaultChecked label={t('settings.security.sso')} />} />
+          <Card tone="subtle" title={t('settings.security.sso')} description={t('settings.security.ssoHint')} action={<Switch defaultChecked label={t('settings.security.sso')} />}>
             <Button variant="secondary" size="sm" icon="link">{t('settings.security.oktaSettings')}</Button>
             <div className="mt-4 flex flex-col gap-4 border-t border-line pt-4">
               <ToggleRow title={t('settings.security.twoFactor')} hint={t('settings.security.twoFactorHint')} defaultChecked />
@@ -35,8 +34,7 @@ export function SecurityPage() {
             </div>
           </Card>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.security.compliance')} />
+          <Card tone="subtle" title={t('settings.security.compliance')}>
             <div className="flex flex-wrap gap-2">
               <Button variant="secondary" icon="certificate">{t('settings.security.soc2')}</Button>
               <Button variant="secondary" icon="fileText">{t('settings.security.dpa')}</Button>
@@ -46,8 +44,7 @@ export function SecurityPage() {
         </div>
 
         <div className="flex flex-col gap-6">
-          <Card tone="subtle">
-            <CardHeader title={t('settings.security.sessions')} action={<Button variant="ghost" size="sm">{t('settings.security.signOutOthers')}</Button>} />
+          <Card tone="subtle" title={t('settings.security.sessions')} action={<Button variant="ghost" size="sm">{t('settings.security.signOutOthers')}</Button>}>
             <ul className="flex flex-col">
               {SESSIONS.map((s) => (
                 <li key={s.id} className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0">
@@ -64,13 +61,11 @@ export function SecurityPage() {
             </ul>
           </Card>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.security.neverTrain')} description={t('settings.security.neverTrainHint')} action={<Switch defaultChecked disabled label={t('settings.security.neverTrain')} />} />
+          <Card tone="subtle" title={t('settings.security.neverTrain')} description={t('settings.security.neverTrainHint')} action={<Switch defaultChecked disabled label={t('settings.security.neverTrain')} />}>
             <Button variant="secondary" size="sm" icon="fileText">{t('settings.security.dataTerms')}</Button>
           </Card>
 
-          <Card tone="subtle">
-            <CardHeader title={t('settings.security.events')} />
+          <Card tone="subtle" title={t('settings.security.events')}>
             <ul className="flex flex-col text-body-sm">
               <li className="flex justify-between gap-3 border-b border-line py-3"><span>{t('settings.security.evSignIn')}</span><span className="text-tertiary">Today 9:14 AM</span></li>
               <li className="flex justify-between gap-3 border-b border-line py-3"><span>{t('settings.security.evPolicy')}</span><span className="text-tertiary">Sep 12</span></li>

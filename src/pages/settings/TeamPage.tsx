@@ -1,26 +1,29 @@
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SettingsFrame } from '../../components/settings/SettingsFrame'
+import { SaveAction, SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Avatar } from '../../components/ui/Avatar'
 import { Badge, type Tone } from '../../components/ui/Badge'
 import { Button, IconButton } from '../../components/ui/Button'
-import { Card, CardHeader } from '../../components/ui/Card'
-import { Dialog } from '../../components/ui/Dialog'
+import { Card } from '../../components/ui/Card'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { Field } from '../../components/ui/Field'
+import { Label } from '../../components/ui/Label'
+import { Modal } from '../../components/ui/Modal'
 import { RadioGroup } from '../../components/ui/RadioGroup'
 import { Checkbox } from '../../components/ui/Checkbox'
-import { Table, type Column } from '../../components/ui/Table'
 import { TextField } from '../../components/ui/TextField'
 import { Icon } from '../../components/icons/Icon'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { MEMBERS, PENDING_INVITE, ROLES, type Member, type RoleKey } from '../../data'
 import { cn } from '../../lib/cn'
 
-const ROLE_TONE: Record<RoleKey, { tone: Tone; className?: string }> = {
-  admin: { tone: 'neutral', className: 'bg-inverse text-white' },
-  operationsManager: { tone: 'brand', className: 'bg-ff-brand-500 text-white' },
-  dispatcher: { tone: 'ai' },
-  customerSuccess: { tone: 'success' },
-  fleetManager: { tone: 'warning' },
-  readOnly: { tone: 'neutral' },
+const ROLE_TONE: Record<RoleKey, Tone> = {
+  admin: 'dark',
+  operationsManager: 'brand',
+  dispatcher: 'ai',
+  customerSuccess: 'success',
+  fleetManager: 'warning',
+  readOnly: 'neutral',
 }
 
 const AREAS = ['areaShipments', 'areaDispatch', 'areaFleet', 'areaCustomers', 'areaBilling'] as const
@@ -46,7 +49,7 @@ export function TeamPage() {
     {
       key: 'role',
       header: t('settings.fields.role'),
-      cell: (m) => <Badge tone={ROLE_TONE[m.role].tone} className={ROLE_TONE[m.role].className}>{t(`settings.roles.${m.role}`)}</Badge>,
+      cell: (m) => <Badge tone={ROLE_TONE[m.role]}>{t(`settings.roles.${m.role}`)}</Badge>,
     },
     { key: 'scope', header: t('settings.fields.scope'), cell: (m) => m.scope },
     {
@@ -103,7 +106,7 @@ export function TeamPage() {
         </div>
 
         <Card tone="surface" padded={false} className="overflow-hidden">
-          <Table columns={columns} rows={MEMBERS} rowKey={(m) => m.email} caption={t('settings.team.members')} />
+          <DataTable columns={columns} rows={MEMBERS} rowKey={(m) => m.email} caption={t('settings.team.members')} />
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-subtle px-4 py-3">
             <div className="flex min-w-0 items-center gap-3">
               <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-surface text-secondary"><Icon name="mail" size={14} /></span>
@@ -119,8 +122,7 @@ export function TeamPage() {
         </Card>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-2">
-          <Card tone="subtle">
-            <CardHeader title={t('settings.team.roles')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd onClick={() => modal.open('edit-role')}>{t('settings.team.editRoles')}</Button>} />
+          <Card tone="subtle" title={t('settings.team.roles')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd onClick={() => modal.open('edit-role')}>{t('settings.team.editRoles')}</Button>}>
             <ul className="flex flex-col">
               {ROLES.map((r) => (
                 <li key={r.key} className="flex items-center justify-between gap-3 border-b border-line py-3 last:border-b-0">
@@ -133,8 +135,7 @@ export function TeamPage() {
               ))}
             </ul>
           </Card>
-          <Card tone="subtle">
-            <CardHeader title={t('settings.team.adminAuditLog')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd>{t('settings.team.fullAuditLog')}</Button>} />
+          <Card tone="subtle" title={t('settings.team.adminAuditLog')} action={<Button variant="ghost" size="sm" icon="chevronRight" iconEnd>{t('settings.team.fullAuditLog')}</Button>}>
             <ul className="flex flex-col text-body-sm">
               <li className="flex justify-between gap-3 border-b border-line py-3"><span>Olivia Grant changed role Dispatcher</span><span className="text-tertiary">10:05 AM</span></li>
               <li className="flex justify-between gap-3 border-b border-line py-3"><span>Sarah Bennett invited dana.ortiz@westbay.com</span><span className="text-tertiary">Yesterday</span></li>
@@ -144,75 +145,82 @@ export function TeamPage() {
         </div>
       </section>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('invite')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.team.inviteTitle')}
         description={t('settings.team.inviteDescription')}
         footer={<><Button variant="ghost" onClick={modal.close}>{t('common.cancel')}</Button><Button variant="primary" onClick={modal.close}>{t('settings.team.invite')}</Button></>}
       >
-        <div className="flex flex-col gap-5">
-          <TextField label={t('settings.fields.workEmail')} type="email" placeholder="name@westbay.com" />
-          <div className="flex flex-col gap-2">
-            <span className="text-body-sm font-medium text-primary">{t('settings.team.roleLabel')}</span>
-            <RadioGroup
-              label={t('settings.team.roleLabel')}
-              value="dispatcher"
-              onValueChange={() => undefined}
-              options={[
-                { value: 'dispatcher', label: t('settings.roles.dispatcher') },
-                { value: 'operationsManager', label: t('settings.roles.operationsManager') },
-                { value: 'fleetManager', label: t('settings.roles.fleetManager') },
-                { value: 'readOnly', label: t('settings.roles.readOnly') },
-              ]}
-            />
-          </div>
-          <div className="flex flex-col gap-2">
-            <span className="text-body-sm font-medium text-primary">{t('settings.team.locationChips')}</span>
-            <div className="flex flex-wrap gap-2">
-              {['Oakland DC', 'Sacramento Hub'].map((loc) => (
-                <label key={loc} className="flex items-center gap-2 rounded-full border border-strong px-3 py-1.5 text-body-sm">
-                  <Checkbox defaultChecked label={loc} />
-                  {loc}
-                </label>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Dialog>
+        <InviteMemberFlow />
+      </Modal>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('edit-role')}
         onOpenChange={(o) => !o && modal.close()}
         title={t('settings.team.editRoleTitle', { role: t('settings.roles.dispatcher') })}
         description={t('settings.team.editRoleDescription')}
-        footer={<><Button variant="ghost" onClick={modal.close}>{t('common.cancel')}</Button><Button variant="primary" onClick={modal.close}>{t('settings.actions.saveChanges')}</Button></>}
+        footer={<><Button variant="ghost" onClick={modal.close}>{t('common.cancel')}</Button><SaveAction onClick={modal.close} /></>}
       >
-        <table className="w-full text-body-sm">
-          <thead>
-            <tr className="text-caption text-tertiary">
-              <th className="py-2 text-start font-medium">{t('settings.fields.scope')}</th>
-              <th className="py-2 font-medium">{t('settings.team.permView')}</th>
-              <th className="py-2 font-medium">{t('settings.team.permEdit')}</th>
-              <th className="py-2 font-medium">{t('settings.team.permApprove')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {AREAS.map((area) => (
-              <tr key={area} className="border-t border-line">
-                <td className="py-3">{t(`settings.team.${area}`)}</td>
-                {(['view', 'edit', 'approve'] as const).map((p) => (
-                  <td key={p} className="py-3 text-center">
-                    <span className="inline-flex">
-                      <Checkbox defaultChecked={p === 'view' && area !== 'areaBilling'} label={`${t(`settings.team.${area}`)} ${p}`} />
-                    </span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Dialog>
+        <EditRoleFlow />
+      </Modal>
     </SettingsFrame>
   )
+}
+
+/** Body of the invite-member modal: email, role, locations. */
+function InviteMemberFlow() {
+  const { t } = useTranslation()
+  const [role, setRole] = useState('dispatcher')
+  return (
+    <div className="flex flex-col gap-5">
+      <Field label={t('settings.fields.workEmail')}>
+        <TextField type="email" placeholder="name@westbay.com" />
+      </Field>
+      <div className="flex flex-col gap-2">
+        <Label asChild><span>{t('settings.team.roleLabel')}</span></Label>
+        <RadioGroup
+          label={t('settings.team.roleLabel')}
+          value={role}
+          onValueChange={setRole}
+          options={[
+            { value: 'dispatcher', label: t('settings.roles.dispatcher') },
+            { value: 'operationsManager', label: t('settings.roles.operationsManager') },
+            { value: 'fleetManager', label: t('settings.roles.fleetManager') },
+            { value: 'readOnly', label: t('settings.roles.readOnly') },
+          ]}
+        />
+      </div>
+      <div className="flex flex-col gap-2">
+        <Label asChild><span>{t('settings.team.locationChips')}</span></Label>
+        <div className="flex flex-wrap gap-2">
+          {['Oakland DC', 'Sacramento Hub'].map((loc) => (
+            <span key={loc} className="rounded-full border border-strong px-3 py-1.5">
+              <Checkbox defaultChecked label={loc} />
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+type Area = (typeof AREAS)[number]
+
+/** Body of the edit-role modal: the area x permission matrix. */
+function EditRoleFlow() {
+  const { t } = useTranslation()
+  const perm = (p: 'view' | 'edit' | 'approve', header: string): Column<Area> => ({
+    key: p,
+    header,
+    width: '96px',
+    cell: (area) => <Checkbox defaultChecked={p === 'view' && area !== 'areaBilling'} label={`${t(`settings.team.${area}`)} ${p}`} hideLabel />,
+  })
+  const columns: Column<Area>[] = [
+    { key: 'scope', header: t('settings.fields.scope'), cell: (area) => t(`settings.team.${area}`) },
+    perm('view', t('settings.team.permView')),
+    perm('edit', t('settings.team.permEdit')),
+    perm('approve', t('settings.team.permApprove')),
+  ]
+  return <DataTable columns={columns} rows={[...AREAS]} rowKey={(area) => area} caption={t('settings.team.editRoleDescription')} />
 }

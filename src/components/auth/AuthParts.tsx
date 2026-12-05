@@ -1,24 +1,30 @@
-import { useState, type InputHTMLAttributes, type ReactNode, useRef } from 'react'
+import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Icon } from '../icons/Icon'
 import type { IconName } from '../icons/icon-map'
+import { IconButton } from '../ui/Button'
+import { Separator } from '../ui/Separator'
+import { Field } from '../ui/Field'
+import { TextField } from '../ui/TextField'
 import { cn } from '../../lib/cn'
 
-/** Labelled input with a leading glyph. Focus turns the border brand purple, as in the original. */
+/** Kit TextField with a leading glyph and an optional trailing control. Field wires id and aria onto it. */
+function IconTextField({ icon, trailing, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { icon?: IconName; trailing?: ReactNode }) {
+  return (
+    <span className={cn('relative flex items-center', rest.disabled && 'opacity-60')}>
+      {icon && <Icon name={icon} size={16} className="pointer-events-none absolute start-3 text-tertiary" />}
+      <TextField {...rest} className={cn(icon && 'ps-10', trailing ? 'pe-10' : undefined, className)} />
+      {trailing && <span className="absolute end-1 flex">{trailing}</span>}
+    </span>
+  )
+}
+
+/** Labelled auth input: kit Field + TextField, with a leading glyph. */
 export function AuthField({ label, icon, trailing, className, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; icon?: IconName; trailing?: ReactNode }) {
   return (
-    <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="text-body-sm text-secondary">{label}</span>
-      <span className={cn('group relative flex h-11 items-center rounded-md border border-line bg-subtle transition-colors focus-within:border-ff-brand-500 focus-within:bg-surface', rest.disabled && 'opacity-60')}>
-        {icon && <Icon name={icon} size={16} className="pointer-events-none absolute start-3 text-tertiary" />}
-        <input
-          {...rest}
-          aria-label={label}
-          className={cn('h-full w-full min-w-0 bg-transparent text-body-md text-primary outline-none placeholder:text-tertiary disabled:cursor-not-allowed', icon ? 'ps-10' : 'ps-3', trailing ? 'pe-10' : 'pe-3')}
-        />
-        {trailing && <span className="absolute end-2 flex">{trailing}</span>}
-      </span>
-    </label>
+    <Field label={label} className={className}>
+      <IconTextField icon={icon} trailing={trailing} {...rest} />
+    </Field>
   )
 }
 
@@ -37,9 +43,12 @@ export function PasswordField({ label, value, onChange, defaultValue, autoFocus 
       defaultValue={value === undefined ? defaultValue : undefined}
       onChange={(e) => onChange?.(e.target.value)}
       trailing={
-        <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? t('intelligence.auth.hidePassword') : t('intelligence.auth.showPassword')} className="focus-ring inline-flex size-8 items-center justify-center rounded-full text-secondary hover:bg-muted">
-          <Icon name={show ? 'viewOff' : 'view'} size={16} />
-        </button>
+        <IconButton
+          icon={show ? 'viewOff' : 'view'}
+          label={show ? t('intelligence.auth.hidePassword') : t('intelligence.auth.showPassword')}
+          onClick={() => setShow((s) => !s)}
+          className="size-8 border-0 bg-transparent"
+        />
       }
     />
   )
@@ -77,29 +86,30 @@ export function PasswordStrength({ value }: { value: string }) {
 
 /** Six one-time-code boxes with a dash after the third. Advances focus as digits are typed. */
 export function OtpInput({ label }: { label: string }) {
-  const refs = useRef<Array<HTMLInputElement | null>>([])
+  const baseId = useId()
+  const focusBox = (i: number) => document.getElementById(`${baseId}-${i}`)?.focus()
   const [digits, setDigits] = useState<string[]>(['', '', '', '', '', ''])
   const setAt = (i: number, v: string) => {
     const d = v.replace(/\D/g, '').slice(-1)
     setDigits((prev) => prev.map((x, j) => (j === i ? d : x)))
-    if (d && i < 5) refs.current[i + 1]?.focus()
+    if (d && i < 5) focusBox(i + 1)
   }
   return (
     <div role="group" aria-label={label} className="flex items-center justify-between gap-2">
       {digits.map((d, i) => (
         <span key={i} className="contents">
           {i === 3 && <span className="text-strong" aria-hidden="true">–</span>}
-          <input
-            ref={(el) => { refs.current[i] = el }}
+          <TextField
+            id={`${baseId}-${i}`}
             value={d}
             onChange={(e) => setAt(i, e.target.value)}
-            onKeyDown={(e) => { if (e.key === 'Backspace' && !d && i > 0) refs.current[i - 1]?.focus() }}
+            onKeyDown={(e) => { if (e.key === 'Backspace' && !d && i > 0) focusBox(i - 1) }}
             inputMode="numeric"
             autoComplete={i === 0 ? 'one-time-code' : 'off'}
             maxLength={1}
             aria-label={`${label} ${i + 1}`}
             autoFocus={i === 0}
-            className={cn('focus-ring h-14 w-full min-w-0 max-w-[72px] rounded-md border bg-subtle text-center text-h2 tabular text-primary outline-none focus:border-ff-brand-500 focus:bg-surface', i === 0 ? 'border-ff-brand-500 bg-surface' : 'border-line')}
+            className="h-14 min-w-0 max-w-18 text-center text-h2 tabular focus:border-ff-brand-500"
           />
         </span>
       ))}
@@ -107,22 +117,12 @@ export function OtpInput({ label }: { label: string }) {
   )
 }
 
-/** Full-width outline button for SSO and magic-link options. */
-export function AuthOutlineButton({ icon, children }: { icon: IconName; children: ReactNode }) {
-  return (
-    <button type="button" className="focus-ring inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-strong bg-surface text-body-md font-medium text-primary hover:bg-subtle">
-      <Icon name={icon} size={16} />
-      {children}
-    </button>
-  )
-}
-
 export function AuthDivider({ label }: { label: string }) {
   return (
     <div className="my-5 flex items-center gap-3 text-caption text-tertiary">
-      <span className="h-px flex-1 bg-line" />
+      <Separator className="flex-1" />
       {label}
-      <span className="h-px flex-1 bg-line" />
+      <Separator className="flex-1" />
     </div>
   )
 }

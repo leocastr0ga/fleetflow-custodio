@@ -1,8 +1,9 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router'
-import { PageHeader } from '../shell/PageHeader'
-import { Button } from '../ui/Button'
+import { PageHeader } from '../ui/PageHeader'
+import { Button, type ButtonVariant } from '../ui/Button'
+import { useToast } from '../ui/Toast'
 import { Icon, type IconProps } from '../icons/Icon'
 import { cn } from '../../lib/cn'
 
@@ -25,7 +26,7 @@ export function SettingsFrame({ section, actions, children }: { section: (typeof
   const { t } = useTranslation()
   return (
     <>
-      <PageHeader breadcrumb={t(`settings.crumb.${section}`)} title={t('settings.title')} actions={actions} />
+      <PageHeader variant="settings" breadcrumb={t(`settings.crumb.${section}`)} title={t('settings.title')} actions={actions} />
       <div className="grid items-stretch gap-6 lg:grid-cols-[232px_minmax(0,1fr)]">
         <nav aria-label={t('settings.title')} className="flex flex-col gap-1 rounded-card bg-subtle p-2">
           {SETTINGS_SECTIONS.map((s) => (
@@ -51,11 +52,19 @@ export function SettingsFrame({ section, actions, children }: { section: (typeof
   )
 }
 
-/** Shared header action pair, used by most settings pages. */
-export function SaveAction({ onClick }: { onClick?: () => void }) {
+/** The settings "Save changes" action: a kit Button that confirms with a toast, as in the original. */
+export function SaveAction({ variant = 'primary', onClick }: { variant?: ButtonVariant; onClick?: () => void }) {
   const { t } = useTranslation()
+  const { toast } = useToast()
   return (
-    <Button variant="primary" icon="check" onClick={onClick}>
+    <Button
+      variant={variant}
+      icon="check"
+      onClick={() => {
+        onClick?.()
+        toast({ title: t('common.saved'), tone: 'success' })
+      }}
+    >
       {t('settings.actions.saveChanges')}
     </Button>
   )

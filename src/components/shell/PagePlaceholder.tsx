@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PageHeader } from './PageHeader'
+import { PageHeader } from '../ui/PageHeader'
 import { Card } from '../ui/Card'
 
 /** Stand-in for a screen that a later phase builds. Replace the page file, not this component. */

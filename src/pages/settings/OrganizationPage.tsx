@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { SettingsFrame } from '../../components/settings/SettingsFrame'
+import { SaveAction, SettingsFrame } from '../../components/settings/SettingsFrame'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
-import { Card, CardHeader } from '../../components/ui/Card'
-import { Dialog } from '../../components/ui/Dialog'
+import { Card } from '../../components/ui/Card'
+import { Field } from '../../components/ui/Field'
+import { Modal } from '../../components/ui/Modal'
 import { KeyValueRow } from '../../components/ui/KeyValueRow'
 import { Switch } from '../../components/ui/Switch'
 import { TextField } from '../../components/ui/TextField'
@@ -22,7 +23,7 @@ export function OrganizationPage() {
       actions={
         <>
           <Button variant="secondary" icon="file">{t('settings.actions.previewDocuments')}</Button>
-          <Button variant="primary" icon="check">{t('settings.actions.saveChanges')}</Button>
+          <SaveAction />
         </>
       }
     >
@@ -39,7 +40,7 @@ export function OrganizationPage() {
         </div>
 
         <div className="grid gap-6 xl:grid-cols-2">
-          <Card tone="subtle" className="p-6">
+          <Card tone="subtle">
             <div className="flex items-center gap-4 pb-5">
               <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-rail bg-inverse text-white">
                 <Icon name="truck" size={26} />
@@ -60,8 +61,7 @@ export function OrganizationPage() {
             </dl>
           </Card>
 
-          <Card tone="subtle" className="p-6">
-            <CardHeader title={t('settings.org.operatingDefaults')} action={<Button variant="ghost" size="sm" icon="edit">{t('common.edit')}</Button>} />
+          <Card tone="subtle" title={t('settings.org.operatingDefaults')} action={<Button variant="ghost" size="sm" icon="edit">{t('common.edit')}</Button>}>
             <dl>
               {OPERATING_DEFAULTS.map((d) => (
                 <KeyValueRow key={d.key} label={t(`settings.fields.${d.key}`)} value={d.value} />
@@ -69,11 +69,11 @@ export function OrganizationPage() {
             </dl>
           </Card>
 
-          <Card tone="subtle" className="p-6">
-            <CardHeader
-              title={t('settings.org.locations', { count: LOCATIONS.length })}
-              action={<Button variant="ghost" size="sm" icon="plus" onClick={() => modal.open('add-location')}>{t('settings.org.addLocation')}</Button>}
-            />
+          <Card
+            tone="subtle"
+            title={t('settings.org.locations', { count: LOCATIONS.length })}
+            action={<Button variant="ghost" size="sm" icon="plus" onClick={() => modal.open('add-location')}>{t('settings.org.addLocation')}</Button>}
+          >
             <ul className="flex flex-col">
               {LOCATIONS.map((loc) => (
                 <li key={loc.name} className="flex flex-wrap items-center gap-3 border-b border-line py-3 last:border-b-0">
@@ -89,8 +89,7 @@ export function OrganizationPage() {
             </ul>
           </Card>
 
-          <Card tone="subtle" className="p-6">
-            <CardHeader title={t('settings.org.customerIdentity')} description={t('settings.org.customerIdentityHint')} />
+          <Card tone="subtle" title={t('settings.org.customerIdentity')} description={t('settings.org.customerIdentityHint')}>
             <dl>
               <KeyValueRow label={t('settings.fields.senderName')} value={ORG.senderName} />
               <KeyValueRow label={t('settings.fields.replyTo')} value={ORG.replyTo} />
@@ -104,9 +103,9 @@ export function OrganizationPage() {
         </div>
       </section>
 
-      <Dialog
+      <Modal
         open={modal.isOpen('add-location')}
-        onOpenChange={(o) => !o && modal.close()}
+        onOpenChange={(o: boolean) => !o && modal.close()}
         title={t('settings.org.addLocationTitle')}
         description={t('settings.org.addLocationDescription')}
         footer={
@@ -116,18 +115,25 @@ export function OrganizationPage() {
           </>
         }
       >
-        <div className="grid gap-4 sm:grid-cols-2">
-          <TextField label={t('settings.org.name')} defaultValue="Richmond Yard" />
-          <TextField label={t('settings.org.address')} defaultValue="1 Harbour Way, Richmond, CA" />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-body-sm font-medium text-primary">{t('settings.org.type')}</span>
-            <Select value="yard" onValueChange={() => undefined} label={t('settings.org.type')} options={[{ value: 'yard', label: t('settings.org.typeYard') }]} className="w-full" />
-          </div>
-          <TextField label={t('settings.org.docksField')} defaultValue="4" />
-          <TextField label={t('settings.org.hoursField')} defaultValue={t('settings.org.hours247')} />
-          <TextField label={t('settings.org.geofence')} defaultValue={t('settings.org.geofenceValue')} />
-        </div>
-      </Dialog>
+        <AddLocationFlow />
+      </Modal>
     </SettingsFrame>
+  )
+}
+
+/** Body of the add-location modal. */
+function AddLocationFlow() {
+  const { t } = useTranslation()
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Field label={t('settings.org.name')}><TextField defaultValue="Richmond Yard" /></Field>
+      <Field label={t('settings.org.address')}><TextField defaultValue="1 Harbour Way, Richmond, CA" /></Field>
+      <Field label={t('settings.org.type')}>
+        <Select value="yard" onValueChange={() => undefined} label={t('settings.org.type')} options={[{ value: 'yard', label: t('settings.org.typeYard') }]} className="w-full" />
+      </Field>
+      <Field label={t('settings.org.docksField')}><TextField defaultValue="4" /></Field>
+      <Field label={t('settings.org.hoursField')}><TextField defaultValue={t('settings.org.hours247')} /></Field>
+      <Field label={t('settings.org.geofence')}><TextField defaultValue={t('settings.org.geofenceValue')} /></Field>
+    </div>
   )
 }

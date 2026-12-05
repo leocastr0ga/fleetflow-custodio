@@ -20,9 +20,9 @@ export function VerifyPage() {
       </form>
       <p className="mt-6 text-body-sm text-secondary">
         {t('intelligence.auth.cantUseApp')}{' '}
-        <button type="button" className="focus-ring rounded-sm font-medium text-ff-brand-500">{t('intelligence.auth.useBackup')}</button>
+        <Button variant="ghost" size="sm">{t('intelligence.auth.useBackup')}</Button>
         {' '}{t('intelligence.auth.or')}{' '}
-        <button type="button" className="focus-ring rounded-sm font-medium text-ff-brand-500">{t('intelligence.auth.textMe')}</button>
+        <Button variant="ghost" size="sm">{t('intelligence.auth.textMe')}</Button>
       </p>
     </AuthFrame>
   )
