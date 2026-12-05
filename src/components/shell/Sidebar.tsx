@@ -22,7 +22,7 @@ export function Sidebar({ expanded, onToggle }: { expanded: boolean; onToggle: (
       className="relative flex h-dvh shrink-0 flex-col items-stretch gap-1 py-4 transition-[width] duration-150 [width:var(--rail-w)]"
     >
       <div className={cn('flex items-center px-3.5', expanded ? 'justify-between' : 'justify-center')}>
-        <button type="button" onClick={() => navigate('/')} aria-label={t('shell.homeLabel')} className="focus-ring inline-flex shrink-0 rounded-[10px]">
+        <button type="button" onClick={() => navigate('/')} aria-label={t('shell.homeLabel')} className="focus-ring inline-flex shrink-0 rounded-md">
           <BrandMark size={40} />
         </button>
       </div>

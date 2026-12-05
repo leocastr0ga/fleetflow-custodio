@@ -21,7 +21,7 @@ export function AppShell() {
     <div className="flex h-dvh overflow-hidden bg-canvas">
       <Sidebar expanded={expanded} onToggle={() => setExpanded((e) => !e)} />
       <main id="main" className="my-2 me-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-panel bg-surface">
-        <div className="mx-auto w-full max-w-[1280px] flex-1 px-7 pb-10 pt-7">
+        <div className="mx-auto w-full max-w-7xl flex-1 px-7 pb-10 pt-7">
           {state === 'error' ? (
             <EmptyState
               icon="warningCircle"
