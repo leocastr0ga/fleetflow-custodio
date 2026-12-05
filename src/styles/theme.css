@@ -1,0 +1,191 @@
+/* FleetFlow design tokens. Source: docs/extraction/STRUCTURE.md §4 (values exact).
+   Palette tokens use Tailwind's namespaces (--color-ff-*), so bg-ff-brand-500 etc. exist.
+   Semantic tokens (canvas, surface, primary, line ...) are the names the screens use. */
+@theme {
+  /* Palette */
+  --color-ff-brand-50: #f4f0ff;
+  --color-ff-brand-100: #e7deff;
+  --color-ff-brand-200: #cfbeff;
+  --color-ff-brand-500: #6c3bff;
+  --color-ff-brand-600: #5926f0;
+  --color-ff-brand-700: #4418c4;
+  --color-ff-ai-50: #f7f4ff;
+  --color-ff-ai-400: #9b7bff;
+  --color-ff-lime-50: #f3fbdd;
+  --color-ff-lime-400: #c4f03a;
+  --color-ff-lime-700: #4a6600;
+  --color-ff-success-50: #eaf7ef;
+  --color-ff-success-500: #18a058;
+  --color-ff-success-700: #0e7a42;
+  --color-ff-warning-50: #fff6e5;
+  --color-ff-warning-500: #f5a524;
+  --color-ff-warning-700: #a86200;
+  --color-ff-danger-50: #ffefef;
+  --color-ff-danger-500: #f0484a;
+  --color-ff-danger-700: #c22427;
+  --color-ff-neutral-50: #f1f1ef;
+  --color-ff-neutral-500: #909097;
+  --color-ff-neutral-700: #55565c;
+  --color-ff-black: #000000;
+  --color-ff-white: #ffffff;
+
+  /* Semantic backgrounds */
+  --color-canvas: #f1f1ef;
+  --color-surface: #ffffff;
+  --color-subtle: #f6f6f4;
+  --color-muted: #ebebe8;
+  --color-inverse: #111113;
+  --color-inverse-2: #1e1e22;
+
+  /* Semantic text */
+  --color-primary: #111113;
+  --color-secondary: #55565c;
+  --color-tertiary: #909097;
+  --color-inverse-text: #ffffff;
+  --color-inverse-muted: #a1a1a8;
+
+  /* Lines */
+  --color-line: #e9e9e6;
+  --color-strong: #d6d6d2;
+  --color-line-inverse: #2c2c31;
+
+  /* Typography: families */
+  --font-sans: "Geist Variable", "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-arabic: "Geist Variable", "Noto Sans Arabic Variable", "Noto Sans Arabic", system-ui, sans-serif;
+
+  /* Typography: scale (size / line-height / weight / tracking) */
+  --text-display-xl: 72px;
+  --text-display-xl--line-height: 80px;
+  --text-display-xl--font-weight: 300;
+  --text-display-xl--letter-spacing: -3.2px;
+
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--font-weight: 300;
+  --text-display-lg--letter-spacing: -1.6px;
+
+  --text-h1: 28px;
+  --text-h1--line-height: 34px;
+  --text-h1--font-weight: 400;
+  --text-h1--letter-spacing: -0.9px;
+
+  --text-statement: 22px;
+  --text-statement--line-height: 28px;
+  --text-statement--font-weight: 300;
+  --text-statement--letter-spacing: -0.6px;
+
+  --text-h2: 18px;
+  --text-h2--line-height: 24px;
+  --text-h2--font-weight: 500;
+  --text-h2--letter-spacing: -0.4px;
+
+  --text-h3: 15px;
+  --text-h3--line-height: 20px;
+  --text-h3--font-weight: 500;
+  --text-h3--letter-spacing: -0.2px;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-body-md--font-weight: 400;
+  --text-body-md--letter-spacing: -0.1px;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+  --text-body-sm--letter-spacing: 0px;
+
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-caption--font-weight: 400;
+  --text-caption--letter-spacing: 0px;
+
+  /* Overline: apply `uppercase` alongside `text-overline` */
+  --text-overline: 11px;
+  --text-overline--line-height: 14px;
+  --text-overline--font-weight: 500;
+  --text-overline--letter-spacing: 0.6px;
+
+  --text-metric-xl: 56px;
+  --text-metric-xl--line-height: 60px;
+  --text-metric-xl--font-weight: 300;
+  --text-metric-xl--letter-spacing: -2.6px;
+
+  --text-metric-lg: 36px;
+  --text-metric-lg--line-height: 40px;
+  --text-metric-lg--font-weight: 300;
+  --text-metric-lg--letter-spacing: -1.4px;
+
+  --text-metric-md: 24px;
+  --text-metric-md--line-height: 28px;
+  --text-metric-md--font-weight: 400;
+  --text-metric-md--letter-spacing: -0.8px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-card: 12px;
+  --radius-rail: 14px;
+  --radius-lg: 16px;
+  --radius-panel: 20px;
+  --radius-xl: 24px;
+
+  /* Shadows */
+  --shadow: 0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a;
+  --shadow-drop-sm: 0 2px 4px #12121414;
+  --shadow-drop-md: 0 4px 7px #1212140f;
+  --shadow-drop-lg: 0 12px 16px #1212141a;
+  --shadow-brand: 0 4px 6px #6c3bff2e;
+  --shadow-focus: 0 0 0 3px #2e5cff3d;
+
+  /* Blur */
+  --blur-md: 12px;
+
+  /* Motion */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 0.15s;
+  --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  --animate-fade-in: fade-in 0.16s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-scale-in: scale-in 0.18s cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-slide-in-end: slide-in-end 0.24s var(--ease-out-soft) both;
+  --animate-sheet-up: sheet-up 0.26s var(--ease-out-soft) both;
+  --animate-orbit: orbit 2.4s linear infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  /* Layout */
+  --width-rail-collapsed: 72px;
+  --width-rail-expanded: 232px;
+  --slide-from: -24px;
+}
+
+:root {
+  --rail-w: 72px; /* collapsed by default at 1280px */
+}
+html[data-sidebar="expanded"] {
+  --rail-w: 232px;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes slide-in-end {
+  from { opacity: 0; transform: translateX(var(--slide-from)); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes sheet-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes orbit {
+  to { transform: rotate(360deg); }
+}
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}

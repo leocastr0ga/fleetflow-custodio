@@ -1,0 +1,900 @@
+{
+  "common": {
+    "back": "Back",
+    "cancel": "Cancel",
+    "close": "Close",
+    "approve": "Approve",
+    "review": "Review",
+    "dismiss": "Dismiss",
+    "edit": "Edit",
+    "send": "Send",
+    "call": "Call",
+    "message": "Message",
+    "more": "More actions",
+    "export": "Export",
+    "filter": "Filter",
+    "undo": "Undo",
+    "copied": "Copied",
+    "newShipment": "New shipment",
+    "assignNext": "Assign next load",
+    "approvals": "{{count}} approvals",
+    "monitoring": "Monitoring {{count}}",
+    "minutes": "{{count}} min",
+    "miles": "{{count}} mi"
+  },
+  "agents": {
+    "dispatch": "Dispatch Agent",
+    "route": "Route Agent",
+    "exception": "Exception Agent",
+    "fleet": "Fleet Agent",
+    "customer": "Customer Agent"
+  },
+  "kpi": {
+    "active": "Active shipments",
+    "inTransit": "In transit",
+    "delivered": "Delivered today",
+    "delayed": "Delayed",
+    "atRisk": "At risk",
+    "exceptions": "Exceptions"
+  },
+  "status": {
+    "atRisk": "At risk",
+    "delayed": "Delayed",
+    "inTransit": "In transit",
+    "outForDelivery": "Out for delivery",
+    "pickedUp": "Picked up",
+    "booked": "Booked"
+  },
+  "risk": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High"
+  },
+  "severity": {
+    "low": "Low",
+    "medium": "Medium",
+    "high": "High",
+    "critical": "Critical"
+  },
+  "legend": {
+    "onTime": "On time",
+    "delayed": "Delayed",
+    "aiProposed": "AI proposed",
+    "atRisk": "At risk",
+    "congestion": "Congestion"
+  },
+  "rules": {
+    "reefer": {
+      "when": "Reefer above 38°F for 10 min",
+      "then": "High · book the nearest reefer tech"
+    },
+    "noReceiver": {
+      "when": "No receiver after 20 min on site",
+      "then": "Critical · hold freight and offer the next 3 slots"
+    },
+    "eta": {
+      "when": "ETA slips 30 min past the window",
+      "then": "Medium · draft an update to the customer"
+    },
+    "hours": {
+      "when": "Driver within 30 min of the hours limit",
+      "then": "High · find a relief driver nearby"
+    },
+    "fuel": {
+      "when": "Fuel below 15% with over 60 mi left",
+      "then": "Low · route to the nearest WEX station"
+    },
+    "detention": {
+      "when": "Detention over 2 hours at a dock",
+      "then": "Medium · start detention billing"
+    },
+    "mode": {
+      "askFirst": "Ask first",
+      "automatic": "Automatic",
+      "draft": "Draft"
+    }
+  },
+  "overview": {
+    "date": "Saturday, October 3 · 11:58 AM PT",
+    "greeting": "Good morning, Sarah",
+    "subtitle": "Here's what needs your attention across today's operation.",
+    "aiWatching": "AI watching",
+    "critical": "{{count}} critical",
+    "kpiSub": {
+      "active": "vs 1,184 last Saturday",
+      "inTransit": "214 vehicles on road",
+      "delivered": "on pace for 1,040",
+      "delayed": "since 9:00 AM",
+      "atRisk": "may miss their window",
+      "exceptions": "7 high · 13 open"
+    },
+    "offline": {
+      "title": "You're offline. Showing what we had at 11:42 AM.",
+      "body": "Agents keep working in the cloud. Anything you approve here sends as soon as you reconnect.",
+      "retry": "Try again"
+    },
+    "route": {
+      "flagged": "Route agent flagged · 26 min ago",
+      "title": "Oakland → Sacramento",
+      "window": "Window",
+      "etaNow": "ETA now",
+      "late": "+47 min vs plan",
+      "withDetour": "With detour",
+      "inside": "inside window",
+      "driverMeta": "V-204 · 6h 12m on duty",
+      "reefer": "Reefer",
+      "reeferValue": "34.1°F · set 34°F",
+      "speed": "Speed",
+      "speedValue": "38 mph · ↓24% on I-80",
+      "fuel": "Fuel · range",
+      "fuelValue": "64% · 412 mi",
+      "load": "Load",
+      "loadValue": "14 / 26 pallets · 8,420 lb"
+    },
+    "stops": {
+      "oakland": "Oakland DC",
+      "richmond": "Richmond",
+      "truck": "",
+      "fairfield": "Fairfield",
+      "sacramento": "Sacramento",
+      "truckHere": "Truck is here"
+    },
+    "network": {
+      "title": "Live network",
+      "items": "{{count}} items",
+      "open": "Open map"
+    },
+    "brief": {
+      "title": "Operations brief",
+      "meta": "6 agents · 92% confidence · 11:56",
+      "summary": "18 shipments may miss their delivery windows. The rest of the network is on plan.",
+      "why": "Why · contributing causes",
+      "causes": {
+        "routeDelays": "Route delays on I-80 and I-580",
+        "dockBacklog": "Oakland DC dock backlog",
+        "scheduleConflicts": "Driver schedule conflicts",
+        "missingConfirmations": "Missing delivery confirmations"
+      },
+      "proposed": "Proposed · needs your approval",
+      "actions": {
+        "reroute": "Reroute 5 drivers",
+        "rerouteSub": "saves 2h 40m",
+        "reassign": "Reassign 3 shipments",
+        "reassignSub": "clears conflicts",
+        "notify": "Notify 4 customers",
+        "notifySub": "drafts ready"
+      },
+      "options": "Brief options",
+      "review": "Review recommendations",
+      "activity": "View AI activity"
+    },
+    "timeline": {
+      "title": "Dispatch timeline",
+      "sub": "Today · 08:00 to 17:00 · AI suggestions are dashed"
+    }
+  },
+  "shipments": {
+    "crumb": "Operations / Shipments",
+    "title": "Shipments",
+    "view": "View",
+    "views": {
+      "list": "List",
+      "board": "Board",
+      "map": "Map"
+    },
+    "tabs": {
+      "all": "All",
+      "inTransit": "In transit",
+      "atRisk": "At risk",
+      "delayed": "Delayed",
+      "delivered": "Delivered",
+      "exceptions": "Exceptions"
+    },
+    "watching": "Agents are watching 18 at-risk loads",
+    "filters": {
+      "date": {
+        "label": "Date",
+        "value": "Today"
+      },
+      "customer": {
+        "label": "Customer",
+        "value": "All"
+      },
+      "lane": {
+        "label": "Lane",
+        "value": "Northern California"
+      },
+      "driver": {
+        "label": "Driver",
+        "value": "Any"
+      },
+      "risk": {
+        "label": "Risk",
+        "value": "Any"
+      }
+    },
+    "addFilter": "Add filter",
+    "sortedBy": "Sorted by AI priority",
+    "sort": "Sort shipments",
+    "columns": "Columns",
+    "search": "Search shipments",
+    "cols": {
+      "shipment": "Shipment",
+      "customer": "Customer",
+      "route": "Route",
+      "driver": "Driver",
+      "status": "Status",
+      "eta": "ETA",
+      "risk": "Risk"
+    },
+    "selectAll": "Select all shipments",
+    "pallets": "{{count}} pallets",
+    "window": "Window {{window}}",
+    "rowActions": "Actions for {{id}}",
+    "empty": {
+      "title": "No shipments match “{{query}}”",
+      "body": "Nothing in Northern California today matches that search. Try another city or shipment number, or clear the lane filter to search every region.",
+      "clear": "Clear filters"
+    },
+    "bulk": {
+      "label": "Bulk actions",
+      "selected": "{{count}} selected",
+      "reassign": "Reassign",
+      "notify": "Notify customers",
+      "ask": "Ask Dispatch Agent"
+    }
+  },
+  "detail": {
+    "crumb": "Shipments / Acme Retail / SF-48291",
+    "title": "Shipment {{id}}",
+    "share": "Share tracking",
+    "callDriver": "Call driver",
+    "approve": "Approve reroute",
+    "rerouteApproved": "Reroute approved",
+    "hero": {
+      "flagged": "Route agent flagged · 26 min ago",
+      "approved": "Reroute approved · just now",
+      "etaNow": "ETA now",
+      "inside": "inside window",
+      "saved": "Time saved",
+      "via": "via I-680",
+      "detour": "I-680 detour −31 min",
+      "reassign": "Reassign",
+      "speed": "−24% speed",
+      "stops": {
+        "oakland": "Oakland DC",
+        "richmond": "Richmond",
+        "vallejo": "I-80 E · Vallejo",
+        "fairfield": "Fairfield",
+        "sacramento": "Acme · Sacramento"
+      }
+    },
+    "poBol": "PO / BOL",
+    "pickup": "Pickup",
+    "documents": "Documents",
+    "docs": {
+      "bol": "Bill of lading · BOL-5531.pdf",
+      "bolStatus": "Signed",
+      "rate": "Rate confirmation · RC-77341.pdf",
+      "rateStatus": "On file",
+      "pod": "Proof of delivery",
+      "podStatus": "Pending"
+    },
+    "load": {
+      "title": "Load plan · {{trailer}}",
+      "sub": "{{used}} of {{total}} positions · {{weight}} of {{max}} lb · nose to tail",
+      "stable": "34.1°F stable"
+    },
+    "timeline": {
+      "title": "Shipment timeline",
+      "zone": "All times PT",
+      "events": [
+        "Shipment picked up",
+        "Departed Oakland DC",
+        "Passed Richmond checkpoint",
+        "Fairfield · planned stop",
+        "Acme · Sacramento ETA"
+      ]
+    },
+    "risk": {
+      "title": "Delivery risk · reroute via I-680",
+      "meta": "92% confidence · 26 min ago",
+      "whatLabel": "What happened",
+      "whatText": "Shipment is 47 min behind plan and will land 19 min after the window.",
+      "whyLabel": "Why",
+      "whyText": "Congestion on I-80 E near Vallejo, speed down 24%.",
+      "recLabel": "Recommendation",
+      "recText": "Switch to I-680 via Walnut Creek and notify the customer.",
+      "timeSaved": "Time saved",
+      "timeSavedValue": "−31 min",
+      "extra": "Extra distance",
+      "kept": "Kept",
+      "window": "Delivery window",
+      "needs": "Needs your approval · route change is a high-impact action",
+      "approvedBy": "Approved by Sarah Bennett at 11:58 · logged to the audit trail",
+      "view": "View route"
+    }
+  },
+  "newShipment": {
+    "crumb": "Shipments / New",
+    "title": "New shipment",
+    "saveDraft": "Save draft",
+    "create": "Create shipment",
+    "errors": {
+      "title": "Fix 2 fields to create this shipment",
+      "body": "Customer PO is missing and the pallet count is over the trailer limit.",
+      "goto": "Go to the first one",
+      "po": "Vertex Commerce needs a PO number on every load",
+      "pallets": "Over the 26-pallet trailer limit"
+    },
+    "filled": {
+      "title": "Filled from Vertex Commerce rate confirmation",
+      "body": "RC-77341.pdf · 14 fields filled · 1 needs a check · AI filled fields are tinted violet",
+      "replace": "Replace file",
+      "paste": "Paste email"
+    },
+    "s1": {
+      "title": "Customer and reference",
+      "sub": "Who is shipping and how they reference it"
+    },
+    "s2": {
+      "title": "Pickup and delivery",
+      "sub": "41 mi · about 55 min on I-880 S",
+      "addStop": "Add a stop",
+      "pickup": "Pickup",
+      "delivery": "Delivery",
+      "receiving": "Receiving closes at 2:30 PM on Mondays. Ask for 1:00 to 2:30 PM?"
+    },
+    "s3": {
+      "title": "Freight and equipment",
+      "sub": "Pallets, weight and equipment"
+    },
+    "fields": {
+      "customer": "Customer",
+      "contact": "Contact",
+      "po": "Customer PO",
+      "billTo": "Bill to",
+      "billToValue": "AP · Net 30",
+      "location": "Location",
+      "pickupValue": "Oakland DC · Dock 4",
+      "deliveryValue": "Vertex Commerce · San Jose",
+      "date": "Date",
+      "dateValue": "Mon, Oct 5",
+      "window": "Window",
+      "pallets": "Pallets",
+      "weight": "Weight (lb)",
+      "equipment": "Equipment",
+      "equipmentValue": "Dry van 53′",
+      "commodity": "Commodity",
+      "commodityValue": "Consumer electronics",
+      "instructions": "Special instructions",
+      "instructionsPh": "Gate code, dock notes, appointment rules"
+    },
+    "preview": {
+      "draft": "Draft",
+      "pickup": "Pickup Mon, Oct 5 · 8:00 to 10:00 AM",
+      "delivery": "Deliver by 2:30 PM · appointment needed",
+      "miles": "41 mi",
+      "minutes": "55 min",
+      "pallets": "{{count}} pallets"
+    },
+    "suggest": {
+      "title": "Dispatch Agent suggests",
+      "confidence": "92% confidence",
+      "rate": "Suggested rate",
+      "use": "Use rate",
+      "market": "Market $560 to $690 on this lane · last 30 days",
+      "free": "free 11:30 AM",
+      "assign": "Assign Michael when I create this shipment",
+      "warning": "I-880 S slows after 2 PM on Mondays. An 8:00 AM pickup keeps the window safe."
+    }
+  },
+  "dispatch": {
+    "crumb": "Operations / Dispatch",
+    "title": "Dispatch",
+    "autoAssign": "Auto-assign {{count}}",
+    "map": "Dispatch map",
+    "filters": {
+      "vehicles": "Vehicles",
+      "delayed": "Delayed",
+      "atRisk": "At risk",
+      "warehouses": "Warehouses"
+    },
+    "route": {
+      "agent": "Route agent",
+      "current": "current",
+      "proposed": "proposed",
+      "compare": "Compare"
+    },
+    "queue": {
+      "title": "Dispatch queue",
+      "sub": "46 loads · 12 need a decision today",
+      "tabs": {
+        "all": "All",
+        "atRisk": "At risk",
+        "priority": "Priority"
+      },
+      "unassigned": "Unassigned · 2 AI matches",
+      "viewAll": "View all 46 in Shipments"
+    },
+    "timeline": {
+      "title": "Driver timeline",
+      "sub": "Today · 08:00 to 17:00 · AI suggestions are dashed",
+      "driver": "Driver"
+    },
+    "agent": {
+      "need": "{{count}} actions need you",
+      "approveFirst": "Approve first",
+      "reroute": {
+        "title": "Reroute SF-48291 via I-680",
+        "body": "Congestion on I-80 E near Vallejo, speed −24%. Window stays intact."
+      },
+      "move": {
+        "title": "Move SF-49281 to Luis Hernandez",
+        "body": "Emily has a dock appointment at 13:30 in Tracy that overlaps this drop."
+      },
+      "assign": {
+        "title": "Assign SF-49305 to Luis Hernandez",
+        "body": "4.2 mi from Stockton DC with 7h 40m of drive time left."
+      },
+      "chips": {
+        "etaMinus": "ETA −31 min",
+        "saves": "Saves 22 min",
+        "onTime": "Pickup on time"
+      }
+    }
+  },
+  "tracking": {
+    "crumb": "Operations / Live tracking",
+    "title": "Live tracking",
+    "layout": "Layout",
+    "views": {
+      "map": "Map",
+      "split": "Split",
+      "list": "List"
+    },
+    "shareEta": "Share ETA link",
+    "map": "Live tracking map",
+    "road": {
+      "title": "On the road",
+      "sub": "{{count}} vehicles · updated 4s ago",
+      "tabs": {
+        "all": "All",
+        "moving": "Moving",
+        "alerts": "Alerts"
+      }
+    },
+    "map_filters": {
+      "all": "All",
+      "drivers": "Drivers",
+      "shipments": "Shipments",
+      "delayed": "Delayed",
+      "atRisk": "At risk",
+      "completed": "Completed"
+    },
+    "map_counts": {
+      "all": "1,284",
+      "drivers": "214",
+      "shipments": "842",
+      "delayed": "37",
+      "atRisk": "18",
+      "completed": "612"
+    },
+    "live": "Live · {{id}} · 4s ago",
+    "onTimeI680": "On time · I-680",
+    "lateI80": "Late · I-80 E",
+    "vehicle": {
+      "title": "{{id}} · Sleeper tractor",
+      "route": "53′ reefer · Oakland DC → Acme Sacramento",
+      "driverMeta": "CDL-A · 6h 12m on duty today",
+      "speed": "Speed",
+      "speedSub": "−24% vs plan",
+      "reefer": "Reefer",
+      "reeferSub": "Set 34°F · in range",
+      "fuel": "Fuel",
+      "fuelSub": "412 mi range",
+      "hours": "Hours left",
+      "hoursSub": "Break due 1:46 PM",
+      "agent": "Route Agent",
+      "aiTitle": "I-680 via Walnut Creek beats the I-80 slowdown",
+      "approved": "Reroute approved · I-680 via Walnut Creek. ETA 3:18 PM, inside the window.",
+      "speedValue": "{{value}} mph",
+      "reeferValue": "{{value}}°F",
+      "fuelValue": "{{value}}%",
+      "hoursValue": "{{value}}",
+      "driverName": "Marcus Johnson",
+      "origin": "Oakland DC · {{time}}",
+      "eta": "ETA {{time}}",
+      "etaRerouted": "ETA {{time}}"
+    }
+  },
+  "route": {
+    "crumb": "Planning / Routes / R-1042",
+    "title": "Route optimization",
+    "day": "Day",
+    "days": {
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "week": "Week"
+    },
+    "export": "Export manifest",
+    "apply": "Apply optimized route",
+    "map": "Route map R-1042",
+    "panel": {
+      "title": "R-1042 · East Bay loop",
+      "sub": "Tomorrow, Oct 4 · 11 stops · departs 7:00 AM",
+      "driver": "V-118 · Box truck 26′ · 9h 40m available"
+    },
+    "window": "Window {{window}}",
+    "movedUp": "Moved up 1",
+    "wasLate": "Was late · fixed",
+    "eta": "ETA",
+    "legend": {
+      "current": "Current plan · {{mi}} mi",
+      "optimized": "AI optimized · {{mi}} mi"
+    },
+    "agent": "Route Agent · 94% confidence",
+    "better": {
+      "title": "A better route is available",
+      "note": "Swapping Berkeley and Emeryville avoids the I-80 merge at 7:45 AM. Martinez before Concord keeps Harbor Health inside its 11:00 window.",
+      "apply": "Apply to tomorrow",
+      "edit": "Edit stops",
+      "keep": "Keep current"
+    },
+    "cols": {
+      "metric": "Metric",
+      "current": "Current",
+      "optimized": "Optimized",
+      "change": "Change"
+    },
+    "metrics": {
+      "distance": "Distance",
+      "driveTime": "Drive time",
+      "fuelCost": "Fuel cost",
+      "stopsInWindow": "Stops in window",
+      "co2": "CO₂"
+    }
+  },
+  "exceptions": {
+    "crumb": "Operations / Exceptions",
+    "title": "Exceptions",
+    "rules": "Rules",
+    "log": "Log exception",
+    "sorted": "Sorted by business impact · Exception Agent",
+    "kpi": {
+      "open": {
+        "label": "Open exceptions",
+        "sub": "13 need an owner",
+        "emptySub": "nothing waiting on you"
+      },
+      "auto": {
+        "label": "Auto-resolved today",
+        "sub": "by Exception Agent"
+      },
+      "avg": {
+        "label": "Avg time to resolve",
+        "sub": "vs 7-day average"
+      },
+      "customers": {
+        "label": "Customers notified",
+        "sub": "0 escalations"
+      },
+      "approval": {
+        "label": "Need your approval",
+        "sub": "oldest 6 min ago",
+        "emptySub": "queue is empty"
+      },
+      "cost": {
+        "label": "Cost exposure",
+        "sub": "redelivery and detention"
+      }
+    },
+    "tabs": {
+      "open": "Open",
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low",
+      "resolved": "Resolved today"
+    },
+    "cols": {
+      "severity": "Severity",
+      "time": "Time",
+      "shipment": "Shipment",
+      "exception": "Exception",
+      "impact": "Impact",
+      "ai": "AI recommendation",
+      "owner": "Owner",
+      "status": "Status"
+    },
+    "status": {
+      "needsApproval": "Needs approval",
+      "inReview": "In review",
+      "monitoring": "Monitoring",
+      "autoResolving": "Auto-resolving"
+    },
+    "empty": {
+      "title": "No open exceptions",
+      "body": "Agents resolved 31 today and nothing is waiting on you. We'll flag anything new the moment it happens.",
+      "resolved": "View resolved today"
+    },
+    "toast": {
+      "title": "Rebooking approved",
+      "body": "SF-48612 moves to 8:00 AM tomorrow. Thomas Reed has been told."
+    }
+  },
+  "exceptionDetail": {
+    "crumb": "Exceptions / EX-2291 · SF-48612",
+    "title": "Failed delivery at Davis",
+    "assign": "Assign",
+    "openShipment": "Open shipment",
+    "resolve": "Mark resolved",
+    "facts": {
+      "severity": "Severity",
+      "status": "Status",
+      "failed": "Failed · no receiver",
+      "customer": "Customer",
+      "driver": "Driver",
+      "opened": "Opened",
+      "byAgent": "by Exception Agent",
+      "owner": "Owner"
+    },
+    "metrics": {
+      "delay": {
+        "label": "Delivery delay",
+        "value": "+1 day",
+        "sub": "5 pallets held at Sacramento hub"
+      },
+      "cost": {
+        "label": "Redelivery cost",
+        "value": "$180",
+        "sub": "fuel, driver time, dock fee"
+      },
+      "sla": {
+        "label": "Atlas SLA this week",
+        "value": "96.1%",
+        "sub": "below 97.0% target · 2 misses"
+      },
+      "similar": {
+        "label": "Similar cases",
+        "value": "2",
+        "sub": "Atlas Davis closures in 30 days"
+      }
+    },
+    "timeline": {
+      "title": "Case timeline",
+      "zone": "All times PT",
+      "note": "Internal note",
+      "add": "Add note",
+      "arrived": {
+        "time": "10:40 AM",
+        "title": "Arrived at Atlas Home Goods, Davis",
+        "sub": "Darnell Price · geofence entry"
+      },
+      "noReceiver": {
+        "time": "11:05 AM",
+        "title": "No receiver after 25 min wait",
+        "sub": "Store closed for inventory count · photo attached"
+      },
+      "opened": {
+        "time": "11:48 AM",
+        "title": "Exception opened and classified Critical",
+        "sub": "Exception Agent · matched portal closure notice"
+      }
+    },
+    "evidence": {
+      "title": "Evidence",
+      "caption": "1 photo",
+      "photo": "Store receiving area, closed for an inventory count",
+      "driverNote": "driver note",
+      "note": "Sign on door says closed for inventory."
+    },
+    "rec": {
+      "meta": "94% confidence · 7 min ago",
+      "title": "Rebook SF-48612 for 8:00 AM tomorrow",
+      "whatLabel": "What happened",
+      "whatText": "Store was closed for an inventory count. Driver waited 25 min with no receiver.",
+      "whyLabel": "Why",
+      "whyText": "Atlas posted the closure at 7:12 AM, but it never synced to the delivery appointment.",
+      "recLabel": "Recommendation",
+      "recText": "Hold pallets at Sacramento hub, rebook the 8:00 AM slot and text the store manager.",
+      "slot": "New slot",
+      "cost": "Redelivery cost",
+      "noMiss": "No new miss",
+      "sla": "Atlas SLA",
+      "needs": "Needs your approval · customer facing change",
+      "approve": "Approve rebooking",
+      "other": "Other slots"
+    },
+    "draft": {
+      "agent": "Customer Agent · Draft",
+      "to": "To",
+      "body": "Hi Thomas, our driver reached your Davis store at 10:40 AM, but it was closed for inventory. Your 5 pallets are safe at our Sacramento hub. Can we redeliver tomorrow at 8:00 AM?",
+      "tone": "Tone",
+      "tones": {
+        "professional": "Professional",
+        "concise": "Concise",
+        "reassuring": "Reassuring"
+      },
+      "dontSend": "Don't send"
+    }
+  },
+  "modals": {
+    "reroute": {
+      "title": "Approve route change?",
+      "lede": "Move SF-48291 from I-80 E to I-680 via Walnut Creek. The current route carries a 47-minute delay.",
+      "reject": "Reject",
+      "review": "Review details",
+      "approve": "Approve action",
+      "current": "Current · I-80 E",
+      "proposed": "Proposed · I-680",
+      "missesWindow": "Misses window",
+      "insideWindow": "Inside window",
+      "rows": {
+        "arrives": {
+          "label": "Expected impact",
+          "value": "Arrives 31 min earlier"
+        },
+        "distance": {
+          "label": "Additional distance",
+          "value": "+4.2 mi · est. +$6.80 fuel"
+        },
+        "customer": {
+          "label": "Customer impact",
+          "value": "No change to 3:00–3:30 PM window"
+        },
+        "driver": {
+          "label": "Driver",
+          "value": "Marcus Johnson · 4h 48m drive time left"
+        }
+      },
+      "audit": "Logged to the audit trail with your name, the agent reasoning and the outcome."
+    },
+    "autoAssign": {
+      "title": "Auto-assign 12 loads?",
+      "lede": "Matched by hours left, distance to pickup and on-time history. Nothing reaches drivers until you confirm.",
+      "stats": {
+        "loads": {
+          "label": "Loads",
+          "value": "12",
+          "sub": "11 ready · 1 needs a dock slot"
+        },
+        "drivers": {
+          "label": "Drivers",
+          "value": "9",
+          "sub": "All within hours of service"
+        },
+        "emptyMiles": {
+          "label": "Empty miles",
+          "value": "−86 mi",
+          "sub": "Fewer than the manual plan"
+        }
+      },
+      "cols": {
+        "select": "Select",
+        "load": "Load",
+        "driver": "Driver",
+        "why": "Why this match",
+        "fit": "Fit"
+      },
+      "book": "Book",
+      "dockFirst": "Vertex needs a dock slot first",
+      "assign": "Assign {{count}} loads",
+      "audit": "Logged to the audit trail with your name"
+    },
+    "assignLoad": {
+      "title": "Assign Marcus his next load",
+      "lede": "Marcus delivers SF-48291 in Sacramento at 3:49 PM with 4h 48m of drive time left. These loads start near there.",
+      "search": "Search loads by ID, customer or lane",
+      "bestFit": "Best fit · {{fit}}%",
+      "overHours": "Over hours",
+      "assign": "Assign {{id}}",
+      "note": "Marcus gets the stops in the driver app"
+    },
+    "share": {
+      "title": "Share live tracking",
+      "lede": "Send Acme Retail a link to SF-48291. They see the live map and ETA, never your rates or other loads.",
+      "link": "Tracking link",
+      "copy": "Copy link",
+      "sendTo": "Send to",
+      "ethan": "Receiving manager · Sacramento · ethan.cole@acmeretail.com",
+      "zoe": "Accounts payable · zoe.turner@acmeretail.com",
+      "canSee": "What they can see",
+      "liveMap": {
+        "label": "Live map and ETA",
+        "hint": "Updates every 2 minutes"
+      },
+      "reefer": {
+        "label": "Reefer temperature",
+        "hint": "Set point 34°F and the last 6 hours"
+      },
+      "driver": {
+        "label": "Driver name and phone",
+        "hint": "Off by default for driver privacy"
+      },
+      "send": "Send to {{name}}",
+      "off": "You can turn the link off at any time"
+    },
+    "reassign": {
+      "title": "Reassign V-204",
+      "lede": "Marcus Johnson has V-204 until SF-48291 delivers at about 3:49 PM. Choose who takes the truck from tomorrow.",
+      "takeOver": "Take over",
+      "bestFit": "Best fit",
+      "current": "Current",
+      "notReady": "Not ready",
+      "starts": "Starts",
+      "startsValue": "Sun, Oct 4 · 6:00 AM",
+      "reason": "Reason",
+      "reasonValue": "Schedule change",
+      "confirm": "Reassign to {{name}}",
+      "note": "Lauren runs the same Sacramento lane and her V-118 goes into PM service Monday, so she has no truck for 3 days."
+    },
+    "editStops": {
+      "title": "Edit stops on R-1042",
+      "lede": "Drag to reorder. The Route Agent rechecks windows, hours and distance as you go.",
+      "warning": "Your order adds 1.8 mi and 7 min, and Atlas Hercules arrives 32 min before its window opens.",
+      "early": "Early",
+      "move": "Move {{name}}",
+      "note": "Emily gets the new order tonight",
+      "save": "Save route"
+    },
+    "resolve": {
+      "title": "Resolve EX-2291",
+      "lede": "Close the failed delivery at Atlas Davis. The Exception Agent filled in what it already knows.",
+      "outcome": "Outcome",
+      "outcomeValue": "Rebooked · Oct 4, 8:00 AM",
+      "cost": "Redelivery cost",
+      "rootCause": "Root cause",
+      "causes": {
+        "customerClosed": "Customer closed",
+        "wrongAddress": "Wrong address",
+        "driverLate": "Driver late",
+        "weather": "Weather",
+        "other": "Other"
+      },
+      "summary": "Atlas Davis closed for an inventory count and the notice never synced to our appointment. Pallets are held at the Sacramento hub and rebooked for 8:00 AM on Oct 4.",
+      "bill": "Bill Atlas $180 for the redelivery · allowed under section 4.2 of the rate card",
+      "prevent": "Prevent the next one",
+      "preventText": "Check the Atlas receiving portal 2 hours before every Davis arrival and rebook on its own if the store posts a closure.",
+      "createRule": "Create rule",
+      "confirm": "Mark resolved"
+    },
+    "log": {
+      "title": "Log an exception",
+      "lede": "Tell us what happened. The Exception Agent sorts out severity, who to call and what to tell the customer.",
+      "shipment": "Shipment",
+      "severity": "Severity",
+      "type": "Type",
+      "types": {
+        "delay": "Delay",
+        "temperature": "Temperature",
+        "damage": "Damage",
+        "shortage": "Shortage",
+        "breakdown": "Breakdown"
+      },
+      "what": "What happened",
+      "sample": "Reefer alarm at 41°F on I-80 near Vacaville. Marcus pulled into the rest area and is checking the unit.",
+      "alsoDo": "Also do when I log this",
+      "why": "Why",
+      "bookTech": "Book the reefer tech in Vacaville",
+      "holdDock": "Hold the 3:00 PM dock slot at Acme Sacramento",
+      "sendUpdate": "Send Acme Retail the drafted update",
+      "note": "Acme Retail hears nothing until you choose",
+      "confirm": "Log exception"
+    },
+    "rules": {
+      "title": "Exception rules",
+      "lede": "Rules decide when the Exception Agent opens a case, how severe it is and what it may do without asking.",
+      "tabs": {
+        "active": "Active · {{count}}",
+        "suggested": "Suggested · {{count}}",
+        "off": "Off · {{count}}"
+      },
+      "when": "When",
+      "then": "Then",
+      "save": "Save rules",
+      "note": "Changes apply to new exceptions only",
+      "empty": "Nothing here."
+    }
+  }
+}

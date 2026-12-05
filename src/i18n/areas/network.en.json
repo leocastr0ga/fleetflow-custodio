@@ -1,0 +1,728 @@
+{
+  "header": {
+    "searchPlaceholder": "Search shipments, drivers...",
+    "shortcut": "Keyboard shortcut ⌘K"
+  },
+  "common": {
+    "dismiss": "Dismiss"
+  },
+  "drivers": {
+    "crumb": "Fleet / Drivers",
+    "title": "Drivers",
+    "addDriver": "Add driver",
+    "viewLabel": "View",
+    "view": {
+      "table": "Table",
+      "cards": "Cards",
+      "map": "Map"
+    },
+    "kpiLabel": "Driver summary",
+    "kpi": {
+      "drivers": "Drivers",
+      "sinceAugust": "since August",
+      "onDuty": "On duty now",
+      "ofRoster": "of roster",
+      "available": "Available",
+      "nearStockton": "3 near Stockton",
+      "readyForLoads": "ready for loads",
+      "onTime": "On-time, 30 days",
+      "fleetAverage": "fleet average",
+      "hoursRisk": "Hours risk",
+      "aiWatching": "AI watching",
+      "underBuffer": "under 1h buffer",
+      "avgRating": "Avg rating",
+      "deliveries": "2,184 deliveries"
+    },
+    "agentHint": "Dispatch Agent: Luis and Michael can take 2 more loads today",
+    "tabsLabel": "Driver status",
+    "status": {
+      "all": "All",
+      "driving": "Driving",
+      "loading": "Loading",
+      "available": "Available",
+      "break": "On break",
+      "offDuty": "Off duty"
+    },
+    "tableCaption": "Drivers",
+    "col": {
+      "driver": "Driver",
+      "status": "Status",
+      "location": "Location",
+      "shipment": "Shipment",
+      "onTime": "On-time",
+      "hours": "Hours today",
+      "vehicle": "Vehicle",
+      "rating": "Rating"
+    },
+    "pageSummary": "{{from}}–{{to}} of {{total}}",
+    "backToList": "Back to drivers",
+    "detail": {
+      "crumb": "Drivers / {{code}} · {{license}} · {{base}}",
+      "message": "Message",
+      "call": "Call",
+      "assignLoad": "Assign load",
+      "onShipment": "On {{shipment}} · {{customer}} · {{pallets}}",
+      "updated": "Updated 1 min ago",
+      "atRisk": "At Risk",
+      "detourPill": "I-680 detour {{minutes}}",
+      "routeLabel": "Route progress",
+      "etaNow": "ETA now",
+      "withDetour": "With detour",
+      "hos": "Hours of service",
+      "elds": "ELD synced 11:57 AM",
+      "hosRows": {
+        "driving": "Driving",
+        "onDuty": "On duty",
+        "cycle": "70-hour cycle"
+      },
+      "breakNote": "30-min break due by 1:46 PM · Fairfield rest area planned",
+      "onTime": "On-time",
+      "onTimeSub": "+1.8 pts · 30d",
+      "rating": "Rating",
+      "ratingSub": "212 reviews",
+      "deliveries": "Deliveries",
+      "deliveriesSub": "last 30 days",
+      "safety": "Safety score",
+      "safetySub": "0 hard brakes this week",
+      "recent": "Recent deliveries",
+      "allDeliveries": "All {{count}}",
+      "onTimeChip": "On time",
+      "insightLabel": "Dispatch Agent · Insight",
+      "insightTitle": "Most reliable driver on the Sacramento lane",
+      "insightBody": "Both late arrivals this month came from Vallejo, not from his driving. He is a good fit for the Thursday Sacramento run.",
+      "applySchedule": "Apply to schedule",
+      "inService": "In service",
+      "health": "Health {{score}}",
+      "fuel": "Fuel",
+      "odometer": "Odometer",
+      "service": "Service",
+      "profile": "Profile",
+      "profileRows": {
+        "phone": "Phone",
+        "homeBase": "Home base",
+        "hired": "Hired",
+        "cdl": "CDL-A",
+        "endorsements": "Endorsements"
+      }
+    }
+  },
+  "vehicles": {
+    "crumb": "Fleet / Vehicles",
+    "title": "Vehicles",
+    "addVehicle": "Add vehicle",
+    "serviceSchedule": "Service schedule",
+    "viewLabel": "View",
+    "view": {
+      "cards": "Cards",
+      "table": "Table"
+    },
+    "kpiLabel": "Vehicle summary",
+    "kpi": {
+      "vehicles": "Vehicles",
+      "inService": "In service",
+      "availableNow": "available now",
+      "inShop": "In shop",
+      "unplanned": "{{count}} unplanned",
+      "avgDays": "avg 1.8 days",
+      "fuel": "Fuel economy",
+      "fleetAvg": "30-day fleet avg",
+      "serviceDue": "Service due · 7d",
+      "aiScheduled": "AI scheduled",
+      "booked": "{{count}} already booked",
+      "utilization": "Utilization",
+      "target": "target 85%"
+    },
+    "filters": {
+      "all": "All",
+      "inService": "In service",
+      "inShop": "In shop",
+      "serviceDue": "Service due",
+      "lowFuel": "Low fuel",
+      "reefers": "Reefers"
+    },
+    "sortedBy": "Sorted by attention needed",
+    "status": {
+      "needsCheck": "Needs check",
+      "inService": "In service",
+      "inShop": "In shop"
+    },
+    "health": "Health {{score}}",
+    "card": {
+      "fuel": "Fuel",
+      "odometer": "Odometer",
+      "service": "Service"
+    },
+    "tableCaption": "Vehicles",
+    "col": {
+      "unit": "Unit",
+      "model": "Model",
+      "status": "Status",
+      "driver": "Driver",
+      "fuel": "Fuel",
+      "odometer": "Odometer",
+      "service": "Service",
+      "location": "Location"
+    },
+    "agent": {
+      "name": "Fleet Agent",
+      "kind": "Predictive maintenance · 10:30 AM",
+      "summary": "3 vehicles need attention this week. Acting now avoids about 14 hours of downtime.",
+      "approve": "Approve",
+      "review": "Review"
+    },
+    "backToList": "Back to vehicles",
+    "detail": {
+      "crumb": "Fleet / Vehicles / V-204",
+      "title": "Sleeper tractor · {{unit}}",
+      "report": "Vehicle report",
+      "reassign": "Reassign driver",
+      "scheduleService": "Schedule service",
+      "assignedDriver": "Assigned driver",
+      "currentLocation": "Current location",
+      "plateVin": "Plate · VIN",
+      "modelClass": "Model year · class",
+      "homeBase": "Home base",
+      "odometer": "Odometer",
+      "fuel": "Fuel",
+      "utilization": "Utilization · 30d",
+      "costPerMile": "Cost per mile",
+      "nextService": "Next service",
+      "engineHours": "Engine hours per day",
+      "engineSub": "Last 14 days · average 10h 15m on working days · 8% idle",
+      "driving": "Driving",
+      "idle": "Idle",
+      "today": "Today",
+      "target": "10h target",
+      "vsTarget": "Vs 10h target",
+      "agentLabel": "Fleet Agent · Predictive maintenance",
+      "agentTitle": "V-204 should get brake service within 12 days.",
+      "why": "Why",
+      "whyBody": "Mileage and service history. Pads last replaced 41,200 mi ago, and wear is trending 18% faster on the I-80 route.",
+      "impact": "Impact",
+      "impactBody": "Avoids an estimated 9h roadside stop and keeps Marcus on the Sacramento lane.",
+      "remind": "Remind me",
+      "serviceHistory": "Service history",
+      "lifetime": "Lifetime {{amount}}",
+      "history": {
+        "pmBrakes": {
+          "title": "PM-B service · brakes",
+          "meta": "Scheduled · Oakland shop"
+        },
+        "axleTires": {
+          "title": "Drive axle tires replaced",
+          "meta": "$2,840 · 79,610 mi"
+        },
+        "pmAOil": {
+          "title": "PM-A oil and filters",
+          "meta": "$612 · 76,980 mi"
+        },
+        "dot": {
+          "title": "DOT annual inspection",
+          "meta": "Passed · no defects"
+        }
+      }
+    },
+    "schedule": {
+      "title": "Schedule service for {{unit}}",
+      "description": "PM-B is due Oct 15. The Fleet Agent found the windows where V-204 has no loads.",
+      "service": "Service",
+      "shop": "Shop",
+      "pickWindow": "Pick a window",
+      "best": "Best",
+      "sameVisit": "Do at the same visit",
+      "brakes": "Brake inspection",
+      "brakesNote": "Due in 600 mi · adds 40 min",
+      "steer": "Replace steer tires",
+      "steerNote": "Tread at 5/32 in · legal minimum is 4/32 in",
+      "offNote": "Marcus is off Tuesday morning. No loads need to move.",
+      "note": "Marcus and the shop get the booking",
+      "book": "Book {{day}}, {{time}}"
+    }
+  },
+  "customers": {
+    "crumb": "CRM / Customers",
+    "title": "Customers",
+    "importButton": "Import",
+    "newCustomer": "New customer",
+    "backToList": "Back to customers",
+    "kpiLabel": "Customer summary",
+    "kpi": {
+      "accounts": "Accounts",
+      "thisQuarter": "this quarter",
+      "revenue": "Revenue · 30 days",
+      "vsPrior": "vs prior 30 days",
+      "onTime": "On-time, all accounts",
+      "last30": "last 30 days",
+      "conversations": "Open conversations",
+      "byAi": "{{count}} by AI",
+      "avgReply": "avg reply 4 min",
+      "atRisk": "Accounts at risk",
+      "aiFlagged": "AI flagged",
+      "nps": "NPS",
+      "responses": "{{count}} responses"
+    },
+    "agent": {
+      "label": "Customer Agent",
+      "name": "Customer Agent",
+      "tags": {
+        "risk": "Risk",
+        "growth": "Growth",
+        "service": "Service"
+      },
+      "text": {
+        "risk": "On-time fell to 91.4% after two store closures. Weekly SLA at risk.",
+        "growth": "Volume up 18% in 30 days. Ready for a dedicated Concord lane.",
+        "service": "Two reefer temperature questions this week. Share live temp tracking."
+      },
+      "action": {
+        "openBrief": "Open account brief",
+        "draftProposal": "Draft proposal",
+        "sendTracking": "Send tracking link"
+      }
+    },
+    "tableCaption": "Customer accounts",
+    "col": {
+      "company": "Company",
+      "contact": "Primary contact",
+      "active": "Active",
+      "completed": "Completed",
+      "onTime": "On-time",
+      "revenue": "Revenue · 30d",
+      "last": "Last interaction",
+      "status": "Status"
+    },
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "status": {
+      "active": "Active",
+      "atRisk": "At risk",
+      "growing": "Growing"
+    },
+    "import": {
+      "title": "Import customers",
+      "description": "Upload a CSV or a CRM export. The Customer Agent maps the columns and finds customers you already have.",
+      "fileMeta": "248 rows · 11 columns · read in 3 seconds",
+      "replace": "Replace",
+      "new": "{{count}} new",
+      "existing": "{{count}} already in FleetFlow",
+      "fix": "{{count}} need a fix",
+      "yourColumn": "Your column",
+      "mapsTo": "Maps to",
+      "match": "Match",
+      "mapping": "Column mapping",
+      "undo": "You can undo an import for 7 days",
+      "submit": "Import {{count}} customers"
+    },
+    "brief": {
+      "title": "{{customer}} · account brief",
+      "description": "Written by the Customer Agent from 296 shipments, 48 messages and 36 documents. Updated 11:56 AM.",
+      "metrics": {
+        "revenue": "Revenue · 30d",
+        "onTime": "On time",
+        "exceptions": "Exceptions",
+        "health": "Health"
+      },
+      "revenueSub": "+6.1% vs prior 30 days",
+      "onTimeSub": "Below the 95% target",
+      "exceptionsSub": "2 on I-80 after 1 PM",
+      "healthSub": "Up 3 since the August QBR",
+      "goingWell": "Going well",
+      "going": {
+        "volume": "Volume up 18% on Oakland to Sacramento, now 42 loads a month",
+        "cost": "Cost per load down 4% since reroutes started in August",
+        "damage": "No damage claims since July"
+      },
+      "watch": "Watch",
+      "watchItems": {
+        "onTime": "On time below target for 3 weeks, mostly I-80 traffic after 1 PM",
+        "receiving": "Sacramento receiving closes at 3:30 PM, which caused 3 late arrivals",
+        "invoice": "Invoice INV-20931 is 6 days from due"
+      },
+      "recommendation": "Recommendation for the Oct 15 QBR",
+      "confidence": "{{value}}% confidence",
+      "recommendationBody": "Offer dedicated capacity: 2 trucks on Oakland to Sacramento leaving before 9:30 AM. Similar lanes ran 97% on time, worth about $38k more revenue a quarter.",
+      "sources": "Based on SF-47962, SF-48105 and 40 more loads",
+      "viewSources": "View sources",
+      "sourceNote": "Every figure links back to its source",
+      "export": "Export PDF"
+    },
+    "detail": {
+      "crumb": "Customers / {{name}} · {{segment}}",
+      "activeAccount": "Active account",
+      "message": "Message",
+      "accountBrief": "Account brief",
+      "bookShipment": "Book shipment",
+      "tabsLabel": "Customer sections",
+      "tabs": {
+        "overview": "Overview",
+        "shipments": "Shipments",
+        "communication": "Communication",
+        "documents": "Documents",
+        "contracts": "Contracts",
+        "billing": "Billing",
+        "addresses": "Addresses"
+      },
+      "health": "Account health",
+      "healthy": "Healthy",
+      "healthUp": "Up 3 pts since August QBR",
+      "owner": "Account owner",
+      "customerSince": "Customer since",
+      "contract": "Contract",
+      "paymentTerms": "Payment terms",
+      "locations": "Locations",
+      "prefers": "Prefers",
+      "contacts": "Contacts",
+      "primary": "Primary",
+      "brief": {
+        "label": "Customer Agent · Account brief · Updated {{time}}",
+        "statement": "Acme's volume is up 18% in 30 days and on-time is 94.0%. Today's Sacramento delivery is at risk, and Sarah prefers an email before 2 PM when an ETA moves.",
+        "chips": {
+          "active": "12 active shipments",
+          "onTime": "94% on time",
+          "exceptions": "3 recent exceptions",
+          "volume": "+18% volume"
+        },
+        "opportunity": "Opportunity",
+        "opportunityBody": "Add dedicated capacity on Oakland to Sacramento, 42 loads in the last 30 days",
+        "viewAnalysis": "View analysis",
+        "sendEta": "Send ETA update",
+        "dockSlots": "Offer Thursday dock slots",
+        "qbr": "Schedule QBR · Oct 15"
+      },
+      "chart": {
+        "title": "On-time delivery · 30 days",
+        "sub": "30-day average 94.0% · target 95%",
+        "range": "Range"
+      },
+      "stats": {
+        "active": "Active",
+        "activeSub": "3 arriving today",
+        "completed": "Completed",
+        "completedSub": "last 30 days",
+        "revenue": "Revenue · 30d",
+        "revenueSub": "+6.1% vs prior 30d",
+        "cost": "Avg cost / load",
+        "costSub": "−4% after reroutes"
+      },
+      "lanes": {
+        "title": "Top lanes · 30 days",
+        "lane1": "Oakland → Sacramento",
+        "lane1Meta": "42 loads · 97% on time",
+        "lane2": "Richmond → Sacramento",
+        "lane2Meta": "18 loads · 93% on time"
+      },
+      "contracts": {
+        "title": "Contracts · {{count}}",
+        "dedicated": "Dedicated + LTL",
+        "renews": "Renews Mar 2027"
+      }
+    }
+  },
+  "newDriver": {
+    "title": "Add driver",
+    "crumb": "Drivers / New",
+    "saveDraft": "Save draft",
+    "submit": "Add driver",
+    "replaceScans": "Replace scans",
+    "askUpload": "Ask Kyle to upload",
+    "readBanner": {
+      "title": "Read from Kyle's CDL and medical card",
+      "files": "cdl_front.jpg · medical_card.pdf · 13 fields filled · 1 needs a check"
+    },
+    "photoFrom": "From CDL scan",
+    "replacePhoto": "Replace photo",
+    "step1": {
+      "title": "Identity and contact",
+      "description": "How dispatch and the driver app reach Kyle"
+    },
+    "step2": {
+      "title": "License and medical card",
+      "description": "Checked against the California DMV record before Kyle can drive",
+      "hazmat": "Hazmat needs a TSA letter"
+    },
+    "fields": {
+      "firstName": "First name",
+      "lastName": "Last name",
+      "dob": "Date of birth",
+      "mobile": "Mobile",
+      "email": "Email",
+      "preferredContact": "Preferred contact",
+      "cdlNumber": "CDL number",
+      "issuingState": "Issuing state",
+      "class": "Class",
+      "cdlExpires": "CDL expires",
+      "endorsements": "Endorsements",
+      "restrictions": "Restrictions",
+      "medicalExpires": "Medical card expires",
+      "yearsDriving": "Years driving",
+      "yearsValue": "{{count}} years"
+    },
+    "onboarding": "Onboarding",
+    "tags": {
+      "classA": "Class A",
+      "tanker": "Tanker",
+      "years": "9 years",
+      "sleeper": "Sleeper"
+    },
+    "checks": {
+      "label": "Fleet Agent checks",
+      "progress": "{{done}} of {{total}} done",
+      "items": {
+        "cdl": "CDL valid on DMV record",
+        "medical": "Medical card on file",
+        "record": "Driving record and history",
+        "drugTest": "Pre-employment drug test",
+        "clearinghouse": "Clearinghouse query",
+        "tsa": "TSA threat assessment"
+      },
+      "actions": {
+        "send": "Send request",
+        "upload": "Upload"
+      }
+    }
+  },
+  "newCustomer": {
+    "title": "New customer",
+    "crumb": "Customers / New",
+    "submit": "Create customer",
+    "changeDomain": "Change domain",
+    "importEmail": "Import from email",
+    "banner": {
+      "title": "Enriched from redwoodmarket.co",
+      "meta": "Company site and public business records · 15 fields filled · 1 needs a check"
+    },
+    "step1": {
+      "title": "Company and terms",
+      "description": "Who they are and how they pay"
+    },
+    "step2": {
+      "title": "Contacts",
+      "description": "Found on the company site and in the inquiry email",
+      "add": "Add contact"
+    },
+    "fields": {
+      "legalName": "Legal name",
+      "website": "Website",
+      "industry": "Industry",
+      "hq": "Headquarters",
+      "owner": "Account owner",
+      "payment": "Payment terms",
+      "creditLimit": "Credit limit",
+      "rateCard": "Rate card"
+    },
+    "values": {
+      "industry": "Grocery · chilled",
+      "rateCard": "Reefer · Bay Area"
+    },
+    "tags": {
+      "primary": "Primary",
+      "billing": "Billing",
+      "midMarket": "Mid-market",
+      "locations": "3 locations",
+      "reefer": "Reefer",
+      "net30": "Net 30"
+    },
+    "prospect": "Prospect",
+    "suggests": {
+      "label": "Customer Agent suggests",
+      "why": "Why these values",
+      "backhaul": "Backhaul fit",
+      "perMonth": "+{{amount}} a month",
+      "body": "Your trucks return empty from Sacramento 12 times a week. Redwood's lanes into Oakland and San Jose could fill 9 of them.",
+      "lane1": "Sacramento DC → Oakland DC",
+      "lane1Meta": "88 mi · 5 a week",
+      "lane2": "Sacramento DC → San Jose",
+      "lane2Meta": "120 mi · 4 a week",
+      "netTerms": "Net 30 and $40,000 limit: pays in 27 days on average in public credit data",
+      "rateCard": "Reefer rate card: 70% of their catalog ships chilled"
+    },
+    "portal": {
+      "title": "Portal and updates",
+      "invite": "Invite {{name}} to the customer portal"
+    }
+  },
+  "newVehicle": {
+    "title": "Add vehicle",
+    "crumb": "Vehicles / New",
+    "submit": "Add vehicle",
+    "banner": {
+      "title": "Decoded from VIN {{vin}}",
+      "meta": "NHTSA decode · registration.pdf · 14 fields filled · 1 needs input"
+    },
+    "scan": "Scan registration",
+    "editVin": "Edit VIN",
+    "step1": {
+      "title": "Vehicle",
+      "description": "What it is and what your team calls it"
+    },
+    "step2": {
+      "title": "Registration and specs",
+      "description": "Read from the registration scan",
+      "odometer": "Odometer needed"
+    },
+    "fields": {
+      "unit": "Unit number",
+      "vin": "VIN",
+      "year": "Model year",
+      "type": "Type",
+      "make": "Make",
+      "model": "Model",
+      "engine": "Engine",
+      "fuel": "Fuel",
+      "plate": "Plate",
+      "plateState": "Plate state",
+      "regExpires": "Registration expires",
+      "gvwr": "GVWR",
+      "odometer": "Odometer",
+      "odometerPlaceholder": "Enter current miles",
+      "axles": "Axles",
+      "ownership": "Ownership",
+      "inService": "In service"
+    },
+    "values": {
+      "sleeper": "Sleeper tractor",
+      "day": "Day cab",
+      "diesel": "Diesel",
+      "electric": "Electric",
+      "tandem": "Tandem · 6x4",
+      "single": "Single",
+      "owned": "Owned",
+      "leased": "Leased"
+    },
+    "notInService": "Not in service",
+    "tags": {
+      "sleeper": "Sleeper",
+      "diesel": "Diesel",
+      "base": "Oakland DC",
+      "driver": "Kyle Dawson"
+    },
+    "suggest": {
+      "label": "Fleet Agent suggests",
+      "from": "From {{count}} similar units",
+      "applied": "Applied",
+      "book": "Book",
+      "pair": "Pair",
+      "items": {
+        "pmA": {
+          "title": "PM-A every 25,000 mi",
+          "body": "Matches your other VNL units"
+        },
+        "recall": {
+          "title": "Open recall on this VIN",
+          "body": "Steering gear check · free at the dealer"
+        },
+        "eld": {
+          "title": "ELD-5521 is free in Oakland",
+          "body": "Pair now so HOS logs start day one"
+        }
+      }
+    },
+    "documents": "Documents",
+    "readBy": "Read by the Fleet Agent"
+  },
+  "communication": {
+    "crumb": "CRM / Communication",
+    "title": "Inbox",
+    "templatesButton": "Templates",
+    "newMessage": "New message",
+    "newMessageDescription": "Write it yourself or start from the Customer Agent's draft. Nothing sends until you press Send.",
+    "newMessageNote": "Drafted from SF-49412 · edits are yours",
+    "showFrom": "Show conversations from",
+    "kinds": {
+      "customers": "Customers",
+      "drivers": "Drivers",
+      "internal": "Internal",
+      "ai": "AI drafts · {{count}}"
+    },
+    "call": "Call {{name}}",
+    "more": "More actions",
+    "today": "Today",
+    "empty": {
+      "title": "No conversations here",
+      "body": "Messages in this view will appear here."
+    },
+    "draft": {
+      "chip": "Customer Agent · Draft",
+      "to": "To",
+      "text": "Thanks for the update, Sarah. SF-48291 will reach your Sacramento store at 3:18 PM via I-680. We will send live tracking as soon as the truck leaves Vallejo.",
+      "toneLabel": "Tone",
+      "tones": {
+        "professional": "Professional",
+        "concise": "Concise",
+        "reassuring": "Reassuring"
+      },
+      "regenerate": "Regenerate"
+    },
+    "side": {
+      "shipment": "Shipment",
+      "pallets": "{{count}} pallets",
+      "medium": "Medium",
+      "customer": "Customer",
+      "account": "Account",
+      "health": "Health",
+      "openThreads": "Open threads",
+      "summary": "Thread summary",
+      "summaryBody": "Sarah needs arrival before 3:30 PM or a move to 8:00 AM tomorrow. The reroute meets the window, so the draft confirms 3:18 PM.",
+      "suggested": "Suggested replies"
+    },
+    "fields": {
+      "to": "To",
+      "addPeople": "Add people",
+      "channel": "Channel",
+      "about": "About",
+      "subject": "Subject",
+      "message": "Message"
+    },
+    "channels": {
+      "email": "Email",
+      "sms": "SMS"
+    },
+    "sendEmail": "Send email",
+    "sendSms": "Send SMS",
+    "sample": {
+      "body": "Hi Rachel,\n\nSF-49412 is booked for pickup Monday at 8:00 AM from our Oakland DC. Your San Jose receiving closes at 2:30 PM, so we set delivery for 1:00 to 2:30 PM.\n\nYou'll get a live tracking link when the truck leaves.\n\nSarah Bennett\nWestbay Freight"
+    },
+    "templates": {
+      "title": "Message templates",
+      "description": "Reusable messages for customers and drivers. The Customer Agent fills in the details and can send the routine ones on its own.",
+      "footnote": "Edits apply to future messages only",
+      "name": "Name",
+      "message": "Message",
+      "preview": "Preview · Ethan Cole, Acme Retail",
+      "count": "{{count}} of 160 characters · 1 SMS",
+      "sent": "Sent {{count}} times",
+      "asksFirst": "Sent {{count}} times · asks first",
+      "auto": "Auto",
+      "autoLabel": "Customer Agent may send this on its own",
+      "autoNote": "Only when the new ETA stays inside the window",
+      "new": "New template",
+      "save": "Save template",
+      "items": {
+        "eta": {
+          "name": "ETA update",
+          "body": "Hi {first name}, {shipment} is on the way. New ETA {eta}, inside your {window} window. Track it live: {link}"
+        },
+        "delay": {
+          "name": "Delay notice",
+          "body": "Hi {first name}, {shipment} is running late. New ETA {eta}. Reply if the window no longer works."
+        },
+        "delivery": {
+          "name": "Delivery confirmation",
+          "body": "Hi {first name}, {shipment} was delivered at {time}. Proof of delivery: {link}"
+        },
+        "dock": {
+          "name": "Dock appointment request",
+          "body": "Hi {first name}, we would like to book a dock slot for {shipment} on {date}."
+        },
+        "invoice": {
+          "name": "Invoice reminder",
+          "body": "Hi {first name}, invoice {invoice} is due on {date}. Pay here: {link}"
+        },
+        "exception": {
+          "name": "Exception apology",
+          "body": "Hi {first name}, we are sorry about the issue with {shipment}. {eta}"
+        }
+      }
+    }
+  }
+}
