@@ -155,7 +155,7 @@ function RouteCard() {
         {ROUTE_STOPS_OVERVIEW.map((s) => (
           <li key={s.key} className={cn('flex flex-col gap-1', s.key === 'sacramento' ? 'text-end' : s.key === 'oakland' ? 'text-start' : 'text-center')}>
             <span className={cn('relative mx-auto h-2 w-full rounded-full', s.state === 'done' ? 'bg-inverse' : s.state === 'current' ? 'bg-ff-danger-500' : 'bg-strong')} aria-hidden />
-            <span className="mt-1 font-medium text-primary">{t(`operations.overview.stops.${s.key}`)}</span>
+            <span className="mt-1 min-h-5 font-medium text-primary">{s.state === 'current' ? '' : t(`operations.overview.stops.${s.key}`)}</span>
             <span className={cn('tabular text-caption', s.state === 'end' ? 'text-ff-warning-700' : 'text-tertiary')}>
               {s.state === 'current' ? t('operations.overview.stops.truckHere') : s.time}
             </span>
