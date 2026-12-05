@@ -1,16 +1,14 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, TextareaHTMLAttributes } from 'react'
 import { cn } from '../../lib/cn'
 
-export function TextField({ label, hint, className, id, ...rest }: InputHTMLAttributes<HTMLInputElement> & { label: string; hint?: string }) {
-  return (
-    <label className={cn('flex flex-col gap-1.5', className)}>
-      <span className="text-body-sm font-medium text-primary">{label}</span>
-      <input
-        id={id}
-        className="focus-ring h-10 rounded-md border border-strong bg-surface px-3 text-body-md text-primary placeholder:text-tertiary disabled:bg-subtle disabled:text-tertiary"
-        {...rest}
-      />
-      {hint && <span className="text-caption text-secondary">{hint}</span>}
-    </label>
-  )
+const CONTROL = 'focus-ring w-full rounded-md border border-strong bg-surface text-body-md text-primary placeholder:text-tertiary disabled:bg-subtle disabled:text-tertiary aria-[invalid=true]:border-ff-danger-500'
+
+/** Single-line text input. Put it inside a Field for label and hint. */
+export function TextField({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
+  return <input className={cn(CONTROL, 'h-10 px-3', className)} {...rest} />
+}
+
+/** Multi-line text input. Put it inside a Field for label and hint. */
+export function Textarea({ className, ...rest }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(CONTROL, 'min-h-24 px-3 py-2', className)} {...rest} />
 }

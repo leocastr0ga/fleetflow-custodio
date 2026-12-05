@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
 import { cn } from '../../lib/cn'
 import { Icon, type IconProps } from '../icons/Icon'
+import { Tooltip } from './Tooltip'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'dark' | 'danger'
 export type ButtonSize = 'sm' | 'md'
@@ -45,17 +46,18 @@ export function Button({ variant = 'secondary', size = 'md', icon, iconEnd, clas
   )
 }
 
-/** Round icon-only button (header help, bell, row actions). */
-export function IconButton({ icon, label, className, ...rest }: Omit<ButtonProps, 'children' | 'icon'> & { icon: IconProps['name']; label: string }) {
+/** Round icon-only button (header help, bell, row actions). The label is shown as a tooltip and read by screen readers. */
+export function IconButton({ icon, label, size = 'md', className, type = 'button', ...rest }: Omit<ButtonProps, 'children' | 'icon'> & { icon: IconProps['name']; label: string }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      className={cn('focus-ring inline-flex size-10 items-center justify-center rounded-full border border-line bg-surface text-secondary transition-colors hover:bg-subtle hover:text-primary', className)}
-      {...rest}
-    >
-      <Icon name={icon} size={18} />
-    </button>
+    <Tooltip content={label}>
+      <button
+        type={type}
+        aria-label={label}
+        className={cn('focus-ring inline-flex items-center justify-center rounded-full border border-line bg-surface text-secondary transition-colors hover:bg-subtle hover:text-primary disabled:opacity-50', size === 'sm' ? 'size-8' : 'size-10', className)}
+        {...rest}
+      >
+        <Icon name={icon} size={size === 'sm' ? 14 : 18} />
+      </button>
+    </Tooltip>
   )
 }
