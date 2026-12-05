@@ -2,16 +2,21 @@ import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { Icon } from '../../components/icons/Icon'
 import { Switch } from '../../components/ui/Switch'
-import { AgentCard, AgentLabel, AgentMark, Chip, Delta, FieldSelect, FieldText, NetHeader, Panel, StepHeader } from '../../components/network/primitives'
+import { AgentCard, AgentLabel, AiOrb } from '../../components/ui/AgentCard'
+import { Badge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { Delta } from '../../components/ui/Stats'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { ChoiceEntry, StepHeading, TextEntry } from '../../components/network/form'
 import { NEW_CUSTOMER_CONTACTS } from '../../data/network'
 
 export function NewCustomerPage() {
   const { t } = useTranslation()
   return (
     <>
-      <NetHeader
+      <PageHeader
         back={{ to: '/customers', label: t('network.customers.backToList') }}
-        crumb={t('network.newCustomer.crumb')}
+        breadcrumb={t('network.newCustomer.crumb')}
         title={t('network.newCustomer.title')}
         actions={
           <>
@@ -24,7 +29,7 @@ export function NewCustomerPage() {
       <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex min-w-0 flex-col gap-6">
           <AgentCard className="flex flex-wrap items-center gap-4 p-5">
-            <AgentMark size={40} />
+            <AiOrb size={40} />
             <div className="min-w-0 flex-1">
               <div className="text-body-md font-medium text-primary">{t('network.newCustomer.banner.title')}</div>
               <div className="mt-0.5 text-caption text-secondary">{t('network.newCustomer.banner.meta')}</div>
@@ -35,30 +40,27 @@ export function NewCustomerPage() {
             </div>
           </AgentCard>
 
-          <Panel className="p-6">
-            <StepHeader n="01" title={t('network.newCustomer.step1.title')} description={t('network.newCustomer.step1.description')} />
+          <Card className="p-6">
+            <StepHeading n="01" title={t('network.newCustomer.step1.title')} description={t('network.newCustomer.step1.description')} />
             <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2 xl:grid-cols-4">
-              <FieldText label={t('network.newCustomer.fields.legalName')} value="Redwood Market Co." tone="ai" />
-              <FieldText label={t('network.newCustomer.fields.website')} value="redwoodmarket.co" tone="readonly" />
-              <FieldSelect label={t('network.newCustomer.fields.industry')} value={t('network.newCustomer.values.industry')} options={[t('network.newCustomer.values.industry')]} icon="package" tone="ai" />
-              <FieldText label={t('network.newCustomer.fields.hq')} value="Sacramento, CA" tone="ai" />
-              <FieldSelect label={t('network.newCustomer.fields.owner')} value="Sarah Bennett" options={['Sarah Bennett', 'Priya Nair']} icon="userCircle" />
-              <FieldSelect label={t('network.newCustomer.fields.payment')} value="Net 30" options={['Net 30', 'Net 45', 'Net 60']} icon="invoice" />
-              <FieldText label={t('network.newCustomer.fields.creditLimit')} value="$40,000" tone="ai" />
-              <FieldSelect label={t('network.newCustomer.fields.rateCard')} value={t('network.newCustomer.values.rateCard')} options={[t('network.newCustomer.values.rateCard')]} icon="fileText" />
+              <TextEntry label={t('network.newCustomer.fields.legalName')} value="Redwood Market Co." tone="ai" />
+              <TextEntry label={t('network.newCustomer.fields.website')} value="redwoodmarket.co" tone="readonly" />
+              <ChoiceEntry label={t('network.newCustomer.fields.industry')} value={t('network.newCustomer.values.industry')} options={[t('network.newCustomer.values.industry')]} tone="ai" />
+              <TextEntry label={t('network.newCustomer.fields.hq')} value="Sacramento, CA" tone="ai" />
+              <ChoiceEntry label={t('network.newCustomer.fields.owner')} value="Sarah Bennett" options={['Sarah Bennett', 'Priya Nair']} />
+              <ChoiceEntry label={t('network.newCustomer.fields.payment')} value="Net 30" options={['Net 30', 'Net 45', 'Net 60']} />
+              <TextEntry label={t('network.newCustomer.fields.creditLimit')} value="$40,000" tone="ai" />
+              <ChoiceEntry label={t('network.newCustomer.fields.rateCard')} value={t('network.newCustomer.values.rateCard')} options={[t('network.newCustomer.values.rateCard')]} />
             </div>
-          </Panel>
+          </Card>
 
-          <Panel className="p-6">
-            <StepHeader
+          <Card className="p-6">
+            <StepHeading
               n="02"
               title={t('network.newCustomer.step2.title')}
               description={t('network.newCustomer.step2.description')}
               aside={
-                <button type="button" className="focus-ring inline-flex items-center gap-1.5 text-body-sm font-medium text-ff-brand-500 hover:underline">
-                  <Icon name="plus" size={14} />
-                  {t('network.newCustomer.step2.add')}
-                </button>
+                <Button variant="ghost" size="sm" icon="plus">{t('network.newCustomer.step2.add')}</Button>
               }
             />
             <ul className="flex flex-col gap-3">
@@ -73,15 +75,15 @@ export function NewCustomerPage() {
                     <span className="inline-flex items-center gap-2"><Icon name="mail" size={14} className="text-secondary" />{c.email}</span>
                     <span className="inline-flex items-center gap-2"><Icon name="phone" size={14} className="text-secondary" />{c.phone}</span>
                   </div>
-                  <Chip tone="neutral" className="bg-surface">{t(`network.newCustomer.tags.${c.tag}`)}</Chip>
+                  <Badge tone="neutral">{t(`network.newCustomer.tags.${c.tag}`)}</Badge>
                 </li>
               ))}
             </ul>
-          </Panel>
+          </Card>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4">
-          <Panel>
+          <Card>
             <div className="flex items-start gap-3">
               <span className="inline-flex size-12 shrink-0 items-center justify-center rounded-md bg-ff-danger-500 text-white">
                 <Icon name="badgeCheck" size={22} />
@@ -89,22 +91,22 @@ export function NewCustomerPage() {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
                   <span className="truncate text-body-md font-medium text-primary">Redwood Market Co.</span>
-                  <Chip>{t('network.newCustomer.prospect')}</Chip>
+                  <Badge>{t('network.newCustomer.prospect')}</Badge>
                 </div>
                 <div className="text-caption uppercase text-tertiary">Grocery · Sacramento, CA</div>
               </div>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {(['midMarket', 'locations', 'reefer', 'net30'] as const).map((k) => (
-                <span key={k} className="inline-flex h-6 items-center rounded-full bg-surface px-2.5 text-caption text-secondary">{t(`network.newCustomer.tags.${k}`)}</span>
+                <Badge key={k}>{t(`network.newCustomer.tags.${k}`)}</Badge>
               ))}
             </div>
-          </Panel>
+          </Card>
 
           <AgentCard>
             <div className="mb-4 flex items-center justify-between gap-3">
               <AgentLabel>{t('network.newCustomer.suggests.label')}</AgentLabel>
-              <button type="button" className="focus-ring text-caption font-medium text-ff-brand-500 hover:underline">{t('network.newCustomer.suggests.why')}</button>
+              <Button variant="ghost" size="sm">{t('network.newCustomer.suggests.why')}</Button>
             </div>
             <div className="rounded-card bg-surface p-4">
               <div className="text-overline uppercase text-tertiary">{t('network.newCustomer.suggests.backhaul')}</div>
@@ -132,13 +134,13 @@ export function NewCustomerPage() {
             </ul>
           </AgentCard>
 
-          <Panel>
+          <Card>
             <h2 className="mb-3 text-h3 text-primary">{t('network.newCustomer.portal.title')}</h2>
             <label className="flex items-center justify-between gap-4 text-body-sm text-primary">
               {t('network.newCustomer.portal.invite', { name: 'Natalie' })}
               <Switch defaultChecked label={t('network.newCustomer.portal.invite', { name: 'Natalie' })} />
             </label>
-          </Panel>
+          </Card>
         </aside>
       </div>
     </>

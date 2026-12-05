@@ -1,14 +1,17 @@
-import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AgentCard, AgentLabel, Chip, NetHeader, Panel } from '../../components/network/primitives'
+import { AgentCard, AgentLabel } from '../../components/ui/AgentCard'
+import { StatusBadge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { KeyValueRow } from '../../components/ui/KeyValueRow'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { EngineHoursChart } from '../../components/network/charts'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { V204 } from '../../data/network'
 import { cn } from '../../lib/cn'
-import { ScheduleServiceDialog } from '../../components/network/ScheduleServiceDialog'
+import { ScheduleServiceFlow } from '../../components/network/ScheduleServiceFlow'
 
 const HISTORY_ICON = { calendar: 'calendar', check: 'checkCircle', shield: 'shield' } as const
 
@@ -20,9 +23,9 @@ export function VehicleDetailPage() {
 
   return (
     <>
-      <NetHeader
+      <PageHeader
         back={{ to: '/vehicles', label: t('network.vehicles.backToList') }}
-        crumb={t('network.vehicles.detail.crumb')}
+        breadcrumb={t('network.vehicles.detail.crumb')}
         title={t('network.vehicles.detail.title', { unit: V204.unit })}
         actions={
           <>
@@ -35,28 +38,24 @@ export function VehicleDetailPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <Card className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <div className="relative flex min-h-56 items-center justify-center rounded-md bg-gradient-to-br from-ff-neutral-50 to-muted">
               <Icon name="truck" size={80} className="text-tertiary" />
             </div>
             <div className="flex min-w-0 flex-col">
               <div className="flex flex-wrap items-center gap-3 text-body-sm text-secondary">
-                <Chip tone="ok" dot>{t('network.vehicles.status.inService')}</Chip>
+                <StatusBadge status="inService">{t('network.vehicles.status.inService')}</StatusBadge>
                 <span className="text-tertiary">{t('network.drivers.detail.updated')}</span>
               </div>
               <dl className="mt-4 flex flex-col">
-                <KeyRow label={t('network.vehicles.detail.assignedDriver')}>
-                  <span className="inline-flex items-center gap-2"><Avatar name={V204.driver} size={24} />{V204.driver}</span>
-                </KeyRow>
-                <KeyRow label={t('network.vehicles.detail.currentLocation')}>
-                  <span className="inline-flex items-center gap-1.5"><Icon name="pin" size={14} className="text-secondary" />{V204.location}</span>
-                </KeyRow>
-                <KeyRow label={t('network.vehicles.detail.plateVin')}>{V204.plate}</KeyRow>
-                <KeyRow label={t('network.vehicles.detail.modelClass')}>{V204.modelYear}</KeyRow>
-                <KeyRow label={t('network.vehicles.detail.homeBase')}>{V204.homeBase}</KeyRow>
+                <KeyValueRow label={t('network.vehicles.detail.assignedDriver')} value={<span className="inline-flex items-center gap-2"><Avatar name={V204.driver} size={24} />{V204.driver}</span>} />
+                <KeyValueRow label={t('network.vehicles.detail.currentLocation')} value={<span className="inline-flex items-center gap-1.5"><Icon name="pin" size={14} className="text-secondary" />{V204.location}</span>} />
+                <KeyValueRow label={t('network.vehicles.detail.plateVin')} value={V204.plate} />
+                <KeyValueRow label={t('network.vehicles.detail.modelClass')} value={V204.modelYear} />
+                <KeyValueRow label={t('network.vehicles.detail.homeBase')} value={V204.homeBase} />
               </dl>
             </div>
-          </Panel>
+          </Card>
 
           <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
             <Stat label={t('network.vehicles.detail.odometer')} value={V204.odometer} sub={V204.odometerNote} />
@@ -66,7 +65,7 @@ export function VehicleDetailPage() {
             <Stat label={t('network.vehicles.detail.nextService')} value={V204.nextService} sub={V204.nextServiceNote} subTone="warn" />
           </div>
 
-          <Panel>
+          <Card>
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 className="text-h2 text-primary">{t('network.vehicles.detail.engineHours')}</h2>
@@ -95,7 +94,7 @@ export function VehicleDetailPage() {
                 ],
               })}
             />
-          </Panel>
+          </Card>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4">
@@ -118,7 +117,7 @@ export function VehicleDetailPage() {
             </div>
           </AgentCard>
 
-          <Panel>
+          <Card>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-h2 text-primary">{t('network.vehicles.detail.serviceHistory')}</h2>
               <span className="text-caption text-secondary">{t('network.vehicles.detail.lifetime', { amount: '$18.6k' })}</span>
@@ -137,11 +136,11 @@ export function VehicleDetailPage() {
                 </li>
               ))}
             </ul>
-          </Panel>
+          </Card>
         </aside>
       </div>
 
-      <ScheduleServiceDialog open={modal.isOpen('schedule-service')} onOpenChange={(o) => !o && modal.close()} />
+      <ScheduleServiceFlow open={modal.isOpen('schedule-service')} onOpenChange={(o) => !o && modal.close()} />
     </>
   )
 }
@@ -151,21 +150,12 @@ function hm(hours: number) {
   return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`
 }
 
-function KeyRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
-      <dt className="shrink-0 text-body-md text-secondary">{label}</dt>
-      <dd className="min-w-0 text-end text-body-md tabular text-primary">{children}</dd>
-    </div>
-  )
-}
-
 function Stat({ label, value, sub, subTone }: { label: string; value: string; sub: string; subTone?: 'ok' | 'warn' }) {
   return (
-    <Panel className="min-w-0">
+    <Card className="min-w-0">
       <div className="text-overline uppercase text-tertiary">{label}</div>
-      <div className="mt-2 whitespace-nowrap text-[28px] leading-none font-light tracking-[-0.8px] tabular text-primary">{value}</div>
+      <div className="mt-2 whitespace-nowrap text-metric-md leading-none font-light tabular text-primary">{value}</div>
       <div className={cn('mt-1 text-caption', subTone === 'ok' ? 'text-ff-success-700' : subTone === 'warn' ? 'text-ff-warning-700' : 'text-secondary')}>{sub}</div>
-    </Panel>
+    </Card>
   )
 }

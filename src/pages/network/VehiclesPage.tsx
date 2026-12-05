@@ -4,15 +4,17 @@ import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AgentCard, AgentMark, Bar, Chip, KpiStrip, NetHeader, Segmented, type ChipTone } from '../../components/network/primitives'
+import { AgentCard, AiOrb } from '../../components/ui/AgentCard'
+import { Badge, StatusBadge } from '../../components/ui/Badge'
+import { Bar } from '../../components/ui/Bar'
+import { Card } from '../../components/ui/Card'
+import { SegmentedControl, Toggle } from '../../components/ui/Controls'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { KpiStrip } from '../../components/ui/Stats'
 import { VEHICLES, VEHICLE_AGENT_ITEMS, VEHICLE_FILTERS, type VehicleCard } from '../../data/network'
 import { cn } from '../../lib/cn'
 
-const STATUS: Record<VehicleCard['status'], { tone: ChipTone; key: string }> = {
-  needsCheck: { tone: 'warn', key: 'needsCheck' },
-  inService: { tone: 'ok', key: 'inService' },
-  inShop: { tone: 'neutral', key: 'inShop' },
-}
 const SERVICE_TEXT: Record<VehicleCard['serviceTone'], string> = { danger: 'text-ff-danger-500', warn: 'text-ff-warning-700', neutral: 'text-primary' }
 const fuelTone = (p: number) => (p < 25 ? 'danger' : p < 50 ? 'warn' : 'ok') as 'danger' | 'warn' | 'ok'
 
@@ -32,16 +34,16 @@ export function VehiclesPage() {
 
   return (
     <>
-      <NetHeader
-        crumb={t('network.vehicles.crumb')}
+      <PageHeader
+        breadcrumb={t('network.vehicles.crumb')}
         title={t('network.vehicles.title')}
-        search={t('network.header.searchPlaceholder')}
+        search={{ placeholder: t('network.header.searchPlaceholder') }}
         actions={
           <>
-            <Segmented
+            <SegmentedControl
               label={t('network.vehicles.viewLabel')}
               value={view}
-              onChange={setView}
+              onValueChange={setView}
               options={[
                 { value: 'cards', label: t('network.vehicles.view.cards') },
                 { value: 'table', label: t('network.vehicles.view.table') },
@@ -62,17 +64,10 @@ export function VehiclesPage() {
         {VEHICLE_FILTERS.map((f) => {
           const active = f.key === filter
           return (
-            <button
-              key={f.key}
-              type="button"
-              aria-pressed={active}
-              onClick={() => setFilter(f.key)}
-              className={cn('focus-ring inline-flex h-9 items-center gap-2 rounded-full border px-3.5 text-body-sm font-medium transition-colors', active ? 'border-inverse bg-inverse text-white' : 'border-strong bg-surface text-secondary hover:text-primary')}
-            >
-              {active && <Icon name="check" size={14} />}
+            <Toggle key={f.key} pressed={active} onPressedChange={() => setFilter(f.key)} icon={active ? 'check' : undefined}>
               {t(`network.vehicles.filters.${f.key}`)}
-              <span className={cn('tabular', active ? 'text-white/70' : 'text-tertiary')}>{f.count}</span>
-            </button>
+              <span className="tabular text-tertiary">{f.count}</span>
+            </Toggle>
           )
         })}
         <span className="ms-auto text-caption text-secondary">{t('network.vehicles.sortedBy')}</span>
@@ -91,7 +86,7 @@ export function VehiclesPage() {
 
         <AgentCard className="h-fit">
           <div className="flex items-start gap-3">
-            <AgentMark size={32} />
+            <AiOrb size={32} />
             <div>
               <div className="text-body-md font-medium text-primary">{t('network.vehicles.agent.name')}</div>
               <div className="text-overline uppercase text-ff-brand-600">{t('network.vehicles.agent.kind')}</div>
@@ -109,7 +104,7 @@ export function VehiclesPage() {
                   </div>
                 </div>
                 <div className="mt-3 flex items-center gap-2">
-                  <Chip tone="ok">{it.impact}</Chip>
+                  <Badge tone="success">{it.impact}</Badge>
                 </div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button variant="dark" size="sm">{t('network.vehicles.agent.approve')}</Button>
@@ -137,7 +132,7 @@ const TILE_TONES = [
 
 function MiniTruck({ color }: { color: string }) {
   return (
-    <svg viewBox="0 0 200 90" aria-hidden className="h-auto w-[72%] max-w-[15rem]">
+    <svg viewBox="0 0 200 90" aria-hidden className="h-auto w-[72%] max-w-60">
       <ellipse cx="100" cy="82" rx="92" ry="5" fill="#000" opacity="0.15" />
       <rect x="62" y="12" width="132" height="58" rx="5" fill={color} />
       <path d="M8 70 L8 40 Q8 26 22 22 L44 16 Q52 14 58 22 L66 40 L66 70 Z" fill={color} />
@@ -154,14 +149,13 @@ function MiniTruck({ color }: { color: string }) {
 
 function VehicleTile({ v, tone }: { v: VehicleCard; tone: (typeof TILE_TONES)[number] }) {
   const { t } = useTranslation()
-  const status = STATUS[v.status]
   return (
-    <article className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface">
+    <Card tone="surface" padded={false} className="flex min-w-0 flex-col overflow-hidden">
       <div className="relative flex h-36 items-center justify-center" style={{ background: `linear-gradient(160deg, ${tone.from}, ${tone.to})` }}>
         <MiniTruck color={tone.truck} />
         <div className="absolute start-3 top-3 flex gap-2">
-          <Chip tone={status.tone} dot>{t(`network.vehicles.status.${status.key}`)}</Chip>
-          {v.health !== undefined && <Chip tone="ai" icon="magic">{t('network.vehicles.health', { score: v.health })}</Chip>}
+          <StatusBadge status={v.status}>{t(`network.vehicles.status.${v.status}`)}</StatusBadge>
+          {v.health !== undefined && <Badge tone="ai" icon="magic">{t('network.vehicles.health', { score: v.health })}</Badge>}
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-4">
@@ -195,41 +189,25 @@ function VehicleTile({ v, tone }: { v: VehicleCard; tone: (typeof TILE_TONES)[nu
           <Icon name="chevronRight" size={14} className="shrink-0" />
         </div>
       </div>
-    </article>
+    </Card>
   )
 }
 
 function VehicleTable() {
   const { t } = useTranslation()
-  const cols = ['unit', 'model', 'status', 'driver', 'fuel', 'odometer', 'service', 'location'] as const
+  const columns: Column<VehicleCard>[] = [
+    { key: 'unit', header: t('network.vehicles.col.unit'), cell: (v) => <span className="font-medium text-primary">{v.unit}</span> },
+    { key: 'model', header: t('network.vehicles.col.model'), cell: (v) => <span className="text-secondary">{v.model}</span> },
+    { key: 'status', header: t('network.vehicles.col.status'), cell: (v) => <StatusBadge status={v.status}>{t(`network.vehicles.status.${v.status}`)}</StatusBadge> },
+    { key: 'driver', header: t('network.vehicles.col.driver'), cell: (v) => v.driver ?? '—' },
+    { key: 'fuel', header: t('network.vehicles.col.fuel'), cell: (v) => <span className="tabular">{v.fuelPct}%</span> },
+    { key: 'odometer', header: t('network.vehicles.col.odometer'), cell: (v) => <span className="tabular">{v.odometer}</span> },
+    { key: 'service', header: t('network.vehicles.col.service'), cell: (v) => <span className={cn('font-medium', SERVICE_TEXT[v.serviceTone])}>{v.service}</span> },
+    { key: 'location', header: t('network.vehicles.col.location'), cell: (v) => <span className="text-secondary">{v.location}</span> },
+  ]
   return (
-    <div className="min-w-0 overflow-hidden rounded-card border border-line bg-surface">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[860px] border-collapse text-start">
-          <caption className="sr-only">{t('network.vehicles.tableCaption')}</caption>
-          <thead className="bg-subtle">
-            <tr>
-              {cols.map((c) => (
-                <th key={c} scope="col" className="px-4 py-3 text-start text-overline font-medium uppercase text-tertiary">{t(`network.vehicles.col.${c}`)}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {VEHICLES.map((v) => (
-              <tr key={v.unit} className="border-t border-line hover:bg-subtle">
-                <td className="px-4 py-3 font-medium text-primary">{v.unit}</td>
-                <td className="px-4 py-3 text-secondary">{v.model}</td>
-                <td className="px-4 py-3"><Chip tone={STATUS[v.status].tone} dot>{t(`network.vehicles.status.${STATUS[v.status].key}`)}</Chip></td>
-                <td className="px-4 py-3 text-primary">{v.driver ?? '—'}</td>
-                <td className="px-4 py-3 tabular text-primary">{v.fuelPct}%</td>
-                <td className="px-4 py-3 tabular text-primary">{v.odometer}</td>
-                <td className={cn('px-4 py-3 font-medium', SERVICE_TEXT[v.serviceTone])}>{v.service}</td>
-                <td className="px-4 py-3 text-secondary">{v.location}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <Card tone="surface" padded={false} className="min-w-0 overflow-hidden">
+      <DataTable caption={t('network.vehicles.tableCaption')} columns={columns} rows={VEHICLES} rowKey={(v) => v.unit} />
+    </Card>
   )
 }

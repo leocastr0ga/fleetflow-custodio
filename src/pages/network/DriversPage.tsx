@@ -4,15 +4,21 @@ import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AgentMark, Bar, Chip, KpiStrip, NetHeader, Pager, Segmented, UnderlineTabs, type ChipTone } from '../../components/network/primitives'
+import { AiOrb } from '../../components/ui/AgentCard'
+import { StatusBadge } from '../../components/ui/Badge'
+import { Bar } from '../../components/ui/Bar'
+import { Card } from '../../components/ui/Card'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { KpiStrip, Pager } from '../../components/ui/Stats'
+import { UnderlineTabs } from '../../components/ui/Tabs'
 import { DRIVERS, DRIVER_TABS, type DriverRow, type DriverStatus } from '../../data/network'
-import { OpsMap, type OpsPin } from '../../components/operations/OpsMap'
+import { NetworkMap, type MapPin } from '../../components/ui/NetworkMap'
 import { cn } from '../../lib/cn'
 
 /** Map positions for the driver pins (same 1000x600 space as the operations map). */
 const PIN_POS: [number, number][] = [[690, 330], [600, 470], [520, 300], [760, 380], [880, 90], [920, 240], [450, 420], [640, 190]]
-
-const STATUS_TONE: Record<DriverStatus, ChipTone> = { driving: 'ai', loading: 'warn', available: 'ok', break: 'neutral', offDuty: 'neutral' }
 
 export function DriversPage() {
   const { t } = useTranslation()
@@ -31,29 +37,90 @@ export function DriversPage() {
     { label: t('network.drivers.kpi.avgRating'), value: '4.8', delta: '+0.1', sub: t('network.drivers.kpi.deliveries') },
   ]
 
-  const columns = [
-    t('network.drivers.col.driver'),
-    t('network.drivers.col.status'),
-    t('network.drivers.col.location'),
-    t('network.drivers.col.shipment'),
-    t('network.drivers.col.onTime'),
-    t('network.drivers.col.hours'),
-    t('network.drivers.col.vehicle'),
-    t('network.drivers.col.rating'),
+  const columns: Column<DriverRow>[] = [
+    {
+      key: 'driver',
+      header: t('network.drivers.col.driver'),
+      cell: (d) => (
+        <div className="flex items-center gap-3">
+          <Avatar name={d.name} size={36} />
+          <div className="min-w-0">
+            <div className="truncate font-medium text-primary">{d.name}</div>
+            <div className="truncate text-caption text-tertiary">{d.code}</div>
+          </div>
+        </div>
+      ),
+    },
+    { key: 'status', header: t('network.drivers.col.status'), cell: (d) => <StatusBadge status={d.status}>{t(`network.drivers.status.${d.status}`)}</StatusBadge> },
+    {
+      key: 'location',
+      header: t('network.drivers.col.location'),
+      cell: (d) => (
+        <>
+          <div className="text-body-md text-primary">{d.location}</div>
+          <div className={d.locationNoteTone === 'danger' ? 'text-caption text-ff-danger-500' : 'text-caption text-tertiary'}>{d.locationNote}</div>
+        </>
+      ),
+    },
+    { key: 'shipment', header: t('network.drivers.col.shipment'), cell: (d) => <Link to="/shipments" className="focus-ring font-medium text-ff-brand-500 hover:underline">{d.shipment}</Link> },
+    {
+      key: 'onTime',
+      header: t('network.drivers.col.onTime'),
+      width: '10rem',
+      cell: (d) => (
+        <>
+          <div className="text-body-md tabular text-primary">{d.onTime.toFixed(1)}%</div>
+          <Bar value={d.onTime} tone={d.onTime >= 95 ? 'ok' : 'warn'} className="mt-2 w-24" />
+        </>
+      ),
+    },
+    {
+      key: 'hours',
+      header: t('network.drivers.col.hours'),
+      width: '10rem',
+      cell: (d) => (
+        <>
+          <div className="text-body-md tabular text-primary">
+            {d.hours} <span className="text-secondary">/ {d.hoursLimit}</span>
+          </div>
+          <Bar value={d.hoursPct} tone={d.hoursPct >= 80 ? 'warn' : 'ink'} className="mt-2 w-24" />
+        </>
+      ),
+    },
+    {
+      key: 'vehicle',
+      header: t('network.drivers.col.vehicle'),
+      cell: (d) => (
+        <>
+          <div className="font-medium text-primary">{d.vehicle}</div>
+          <div className="text-caption text-tertiary">{d.vehicleType}</div>
+        </>
+      ),
+    },
+    {
+      key: 'rating',
+      header: t('network.drivers.col.rating'),
+      cell: (d) => (
+        <span className="inline-flex items-center gap-1.5 text-body-md tabular text-primary">
+          <Icon name="star" size={14} className="text-ff-warning-500" />
+          {d.rating}
+        </span>
+      ),
+    },
   ]
 
   return (
     <>
-      <NetHeader
-        crumb={t('network.drivers.crumb')}
+      <PageHeader
+        breadcrumb={t('network.drivers.crumb')}
         title={t('network.drivers.title')}
-        search={t('network.header.searchPlaceholder')}
+        search={{ placeholder: t('network.header.searchPlaceholder') }}
         actions={
           <>
-            <Segmented
+            <SegmentedControl
               label={t('network.drivers.viewLabel')}
               value={view}
-              onChange={setView}
+              onValueChange={setView}
               options={[
                 { value: 'table', label: t('network.drivers.view.table') },
                 { value: 'cards', label: t('network.drivers.view.cards') },
@@ -82,16 +149,16 @@ export function DriversPage() {
           items={DRIVER_TABS.map((x) => ({ value: x.key, label: t(`network.drivers.status.${x.key}`), count: x.count }))}
         />
         <div className="mb-3 inline-flex max-w-full items-center gap-2 rounded-full bg-ff-ai-50 px-3 py-1.5 text-body-sm text-primary">
-          <AgentMark size={20} />
+          <AiOrb size={20} />
           <span className="min-w-0 truncate">{t('network.drivers.agentHint')}</span>
         </div>
       </div>
 
       {view === 'map' && (
-        <div className="relative h-[560px] overflow-hidden rounded-card border border-line bg-surface">
-          <OpsMap
+        <div className="relative h-140 overflow-hidden rounded-card border border-line bg-surface">
+          <NetworkMap
             label={t('network.drivers.view.map')}
-            pins={rows.map((d, i): OpsPin => ({ id: d.id, x: PIN_POS[i % PIN_POS.length][0], y: PIN_POS[i % PIN_POS.length][1], kind: 'vehicle', icon: 'steering', tone: d.status === 'loading' ? 'warn' : d.status === 'available' ? 'ontime' : 'brand', label: `${d.name} · ${d.vehicle}` }))}
+            pins={rows.map((d, i): MapPin => ({ id: d.id, x: PIN_POS[i % PIN_POS.length][0], y: PIN_POS[i % PIN_POS.length][1], kind: 'vehicle', icon: 'steering', tone: d.status === 'loading' ? 'warn' : d.status === 'available' ? 'ontime' : 'brand', label: `${d.name} · ${d.vehicle}` }))}
             height="h-full"
           />
         </div>
@@ -100,7 +167,8 @@ export function DriversPage() {
       {view === 'cards' && (
         <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {rows.map((d) => (
-            <li key={d.id} className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
+            <li key={d.id}>
+              <Card tone="surface" className="flex h-full flex-col gap-4">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <Avatar name={d.name} size={44} />
@@ -109,7 +177,7 @@ export function DriversPage() {
                     <div className="truncate text-caption text-tertiary">{d.code} · {d.vehicle}</div>
                   </div>
                 </div>
-                <Chip tone={STATUS_TONE[d.status]} dot>{t(`network.drivers.status.${d.status}`)}</Chip>
+                <StatusBadge status={d.status}>{t(`network.drivers.status.${d.status}`)}</StatusBadge>
               </div>
               <div>
                 <div className="text-body-md text-primary">{d.location}</div>
@@ -131,80 +199,21 @@ export function DriversPage() {
                 <Link to="/shipments" className="focus-ring font-medium text-ff-brand-500 hover:underline">{d.shipment}</Link>
                 <span className="inline-flex items-center gap-1 tabular text-primary"><Icon name="star" size={14} className="text-ff-warning-500" />{d.rating}</span>
               </div>
+              </Card>
             </li>
           ))}
         </ul>
       )}
 
       {view === 'table' && (
-      <div className="overflow-hidden rounded-card border border-line bg-surface">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[960px] border-collapse text-start">
-            <caption className="sr-only">{t('network.drivers.tableCaption')}</caption>
-            <thead className="bg-subtle">
-              <tr>
-                {columns.map((c) => (
-                  <th key={c} scope="col" className="px-4 py-3 text-start text-overline font-medium uppercase text-tertiary">{c}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((d) => (
-                <DriverTableRow key={d.id} d={d} />
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-          <span className="text-caption text-secondary">{t('network.drivers.pageSummary', { from: 1, to: rows.length, total: 64 })}</span>
-          <Pager pages={7} current={page} onChange={setPage} />
-        </div>
-      </div>
+        <Card tone="surface" padded={false} className="overflow-hidden">
+          <DataTable caption={t('network.drivers.tableCaption')} columns={columns} rows={rows} rowKey={(d) => d.id} />
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
+            <span className="text-caption text-secondary">{t('network.drivers.pageSummary', { from: 1, to: rows.length, total: 64 })}</span>
+            <Pager pages={7} current={page} onChange={setPage} />
+          </div>
+        </Card>
       )}
     </>
-  )
-}
-
-function DriverTableRow({ d }: { d: DriverRow }) {
-  const { t } = useTranslation()
-  const onTimeTone = d.onTime >= 95 ? 'ok' : 'warn'
-  return (
-    <tr className="border-t border-line hover:bg-subtle">
-      <td className="px-4 py-3">
-        <div className="flex items-center gap-3">
-          <Avatar name={d.name} size={36} />
-          <div className="min-w-0">
-            <div className="truncate font-medium text-primary">{d.name}</div>
-            <div className="truncate text-caption text-tertiary">{d.code}</div>
-          </div>
-        </div>
-      </td>
-      <td className="px-4 py-3"><Chip tone={STATUS_TONE[d.status]} dot>{t(`network.drivers.status.${d.status}`)}</Chip></td>
-      <td className="px-4 py-3">
-        <div className="text-body-md text-primary">{d.location}</div>
-        <div className={d.locationNoteTone === 'danger' ? 'text-caption text-ff-danger-500' : 'text-caption text-tertiary'}>{d.locationNote}</div>
-      </td>
-      <td className="px-4 py-3"><Link to="/shipments" className="focus-ring font-medium text-ff-brand-500 hover:underline">{d.shipment}</Link></td>
-      <td className="w-40 px-4 py-3">
-        <div className="text-body-md tabular text-primary">{d.onTime.toFixed(1)}%</div>
-        <Bar value={d.onTime} tone={onTimeTone} className="mt-2 w-24" />
-      </td>
-      <td className="w-40 px-4 py-3">
-        <div className="text-body-md tabular text-primary">
-          {d.hours} <span className="text-secondary">/ {d.hoursLimit}</span>
-        </div>
-        <Bar value={d.hoursPct} tone={d.hoursPct >= 80 ? 'warn' : 'ink'} className="mt-2 w-24" />
-      </td>
-      <td className="px-4 py-3">
-        <div className="font-medium text-primary">{d.vehicle}</div>
-        <div className="text-caption text-tertiary">{d.vehicleType}</div>
-      </td>
-      <td className="px-4 py-3">
-        <span className="inline-flex items-center gap-1.5 text-body-md tabular text-primary">
-          <Icon name="star" size={14} className="text-ff-warning-500" />
-          {d.rating}
-        </span>
-      </td>
-    </tr>
   )
 }

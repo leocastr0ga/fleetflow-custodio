@@ -1,12 +1,18 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AgentCard, AgentLabel, Chip, NetHeader, Panel, Segmented, UnderlineTabs } from '../../components/network/primitives'
+import { AgentCard, AgentLabel } from '../../components/ui/AgentCard'
+import { Badge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { KeyValueRow } from '../../components/ui/KeyValueRow'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { UnderlineTabs } from '../../components/ui/Tabs'
 import { OnTimeLineChart } from '../../components/network/charts'
-import { CustomerBriefDialog } from '../../components/network/customers-dialogs'
+import { CustomerBriefFlow } from '../../components/network/customers-dialogs'
 import { CUSTOMERS, customerDetail } from '../../data/network'
 import { EmptyState } from '../../components/ui/EmptyState'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
@@ -25,7 +31,7 @@ export function CustomerDetailPage() {
   if (!row) {
     return (
       <>
-        <NetHeader back={{ to: '/customers', label: t('network.customers.backToList') }} crumb={t('network.customers.title')} title={t('network.customers.notFound.title', 'Customer not found')} />
+        <PageHeader back={{ to: '/customers', label: t('network.customers.backToList') }} breadcrumb={t('network.customers.title')} title={t('network.customers.notFound.title', 'Customer not found')} />
         <EmptyState
           icon="building"
           title={t('network.customers.notFound.title', 'Customer not found')}
@@ -51,17 +57,17 @@ export function CustomerDetailPage() {
 
   return (
     <>
-      <NetHeader
+      <PageHeader
         back={{ to: '/customers', label: t('network.customers.backToList') }}
         avatar={
           <span className="inline-flex size-14 shrink-0 items-center justify-center rounded-md bg-ff-brand-500 text-white">
             <Icon name="package" size={26} />
           </span>
         }
-        crumb={t('network.customers.detail.crumb', { name, segment: segment.split(' · ')[0] })}
+        breadcrumb={t('network.customers.detail.crumb', { name, segment: segment.split(' · ')[0] })}
         title={name}
-        sub={
-          <Chip tone="ok" icon="checkCircle">{t('network.customers.detail.activeAccount')}</Chip>
+        subtitle={
+          <Badge tone="success" icon="checkCircle">{t('network.customers.detail.activeAccount')}</Badge>
         }
         actions={
           <>
@@ -74,7 +80,7 @@ export function CustomerDetailPage() {
 
       <div className="grid gap-6 xl:grid-cols-[320px_minmax(0,1fr)]">
         <aside className="flex min-w-0 flex-col gap-4">
-          <section className="overflow-hidden rounded-card bg-subtle">
+          <Card padded={false} className="overflow-hidden">
             <div className="border-b border-line p-5">
               <div className="text-overline uppercase text-tertiary">{t('network.customers.detail.health')}</div>
               <div className="mt-2 flex items-baseline gap-2">
@@ -89,14 +95,12 @@ export function CustomerDetailPage() {
               <div className="mt-3 text-caption text-ff-success-700">{t('network.customers.detail.healthUp')}</div>
             </div>
             <dl className="px-5 py-1">
-              <Row label={t('network.customers.detail.owner')}>
-                <span className="inline-flex items-center gap-2"><Avatar name={ACME.owner} size={24} />{ACME.owner}</span>
-              </Row>
-              <Row label={t('network.customers.detail.customerSince')}>{ACME.customerSince}</Row>
-              <Row label={t('network.customers.detail.contract')}>{ACME.contract}</Row>
-              <Row label={t('network.customers.detail.paymentTerms')}>{ACME.paymentTerms}</Row>
-              <Row label={t('network.customers.detail.locations')}>{ACME.locations}</Row>
-              <Row label={t('network.customers.detail.prefers')}>{ACME.prefers}</Row>
+              <KeyValueRow label={t('network.customers.detail.owner')} value={<span className="inline-flex items-center gap-2"><Avatar name={ACME.owner} size={24} />{ACME.owner}</span>} />
+              <KeyValueRow label={t('network.customers.detail.customerSince')} value={ACME.customerSince} />
+              <KeyValueRow label={t('network.customers.detail.contract')} value={ACME.contract} />
+              <KeyValueRow label={t('network.customers.detail.paymentTerms')} value={ACME.paymentTerms} />
+              <KeyValueRow label={t('network.customers.detail.locations')} value={ACME.locations} />
+              <KeyValueRow label={t('network.customers.detail.prefers')} value={ACME.prefers} />
             </dl>
             <div className="border-t border-line px-5 py-4">
               <div className="mb-3 text-overline uppercase text-tertiary">{t('network.customers.detail.contacts')}</div>
@@ -109,7 +113,7 @@ export function CustomerDetailPage() {
                       <div className="truncate text-caption text-tertiary">{c.role}</div>
                     </div>
                     {c.primary ? (
-                      <Chip>{t('network.customers.detail.primary')}</Chip>
+                      <Badge>{t('network.customers.detail.primary')}</Badge>
                     ) : (
                       <span className="inline-flex size-8 items-center justify-center rounded-full text-secondary"><Icon name="mail" size={16} /></span>
                     )}
@@ -117,7 +121,7 @@ export function CustomerDetailPage() {
                 ))}
               </ul>
             </div>
-          </section>
+          </Card>
         </aside>
 
         <div className="flex min-w-0 flex-col gap-4">
@@ -127,20 +131,17 @@ export function CustomerDetailPage() {
             <AgentLabel>{t('network.customers.detail.brief.label', { time: '11:56 AM' })}</AgentLabel>
             <p className="text-statement text-primary">{t('network.customers.detail.brief.statement')}</p>
             <div className="flex flex-wrap gap-2">
-              <Chip>{t('network.customers.detail.brief.chips.active')}</Chip>
-              <Chip tone="warn">{t('network.customers.detail.brief.chips.onTime')}</Chip>
-              <Chip tone="danger">{t('network.customers.detail.brief.chips.exceptions')}</Chip>
-              <Chip tone="ok">{t('network.customers.detail.brief.chips.volume')}</Chip>
+              <Badge>{t('network.customers.detail.brief.chips.active')}</Badge>
+              <Badge tone="warning">{t('network.customers.detail.brief.chips.onTime')}</Badge>
+              <Badge tone="danger">{t('network.customers.detail.brief.chips.exceptions')}</Badge>
+              <Badge tone="success">{t('network.customers.detail.brief.chips.volume')}</Badge>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-card bg-surface p-4">
               <div className="min-w-0">
                 <div className="text-overline uppercase text-tertiary">{t('network.customers.detail.brief.opportunity')}</div>
                 <div className="mt-1 text-body-md text-primary">{t('network.customers.detail.brief.opportunityBody')}</div>
               </div>
-              <button type="button" onClick={() => modal.open('brief')} className="focus-ring inline-flex items-center gap-1.5 text-body-sm font-medium text-primary hover:underline">
-                {t('network.customers.detail.brief.viewAnalysis')}
-                <Icon name="arrowRight" size={14} />
-              </button>
+              <Button variant="ghost" size="sm" icon="arrowRight" iconEnd onClick={() => modal.open('brief')}>{t('network.customers.detail.brief.viewAnalysis')}</Button>
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <Button variant="dark" size="sm" icon="send">{t('network.customers.detail.brief.sendEta')}</Button>
@@ -150,17 +151,16 @@ export function CustomerDetailPage() {
           </AgentCard>
 
           <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
-            <Panel>
+            <Card>
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="text-h2 text-primary">{t('network.customers.detail.chart.title')}</h2>
                   <p className="mt-0.5 text-caption text-secondary">{t('network.customers.detail.chart.sub')}</p>
                 </div>
-                <Segmented
-                  size="sm"
+                <SegmentedControl
                   label={t('network.customers.detail.chart.range')}
                   value={range}
-                  onChange={setRange}
+                  onValueChange={setRange}
                   options={[
                     { value: '30d', label: '30d' },
                     { value: '90d', label: '90d' },
@@ -174,7 +174,7 @@ export function CustomerDetailPage() {
                 target={95}
                 xLabels={['Sep 4', 'Sep 11', 'Oct 3']}
               />
-            </Panel>
+            </Card>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-2">
               <Stat label={t('network.customers.detail.stats.active')} value="12" sub={t('network.customers.detail.stats.activeSub')} />
               <Stat label={t('network.customers.detail.stats.completed')} value="284" sub={t('network.customers.detail.stats.completedSub')} />
@@ -184,7 +184,7 @@ export function CustomerDetailPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Panel>
+            <Card>
               <h2 className="mb-4 text-h2 text-primary">{t('network.customers.detail.lanes.title')}</h2>
               <ul className="flex flex-col">
                 {(['lane1', 'lane2'] as const).map((k) => (
@@ -194,8 +194,8 @@ export function CustomerDetailPage() {
                   </li>
                 ))}
               </ul>
-            </Panel>
-            <Panel>
+            </Card>
+            <Card>
               <h2 className="mb-4 text-h2 text-primary">{t('network.customers.detail.contracts.title', { count: 2 })}</h2>
               <ul className="flex flex-col">
                 <li className="flex items-center justify-between gap-3 border-t border-line py-3 first:border-t-0">
@@ -203,31 +203,22 @@ export function CustomerDetailPage() {
                   <span className="text-caption text-secondary">{t('network.customers.detail.contracts.renews')}</span>
                 </li>
               </ul>
-            </Panel>
+            </Card>
           </div>
         </div>
       </div>
 
-      <CustomerBriefDialog open={modal.isOpen('brief')} onOpenChange={(o) => !o && modal.close()} customer={ACME.name} />
+      <CustomerBriefFlow open={modal.isOpen('brief')} onOpenChange={(o) => !o && modal.close()} customer={ACME.name} />
     </>
-  )
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
-      <dt className="shrink-0 text-body-md text-secondary">{label}</dt>
-      <dd className="min-w-0 text-end text-body-md text-primary">{children}</dd>
-    </div>
   )
 }
 
 function Stat({ label, value, sub, tone }: { label: string; value: string; sub: string; tone?: 'ok' }) {
   return (
-    <Panel className="min-w-0">
+    <Card className="min-w-0">
       <div className="text-overline uppercase text-tertiary">{label}</div>
       <div className="mt-2 text-metric-md tabular text-primary">{value}</div>
       <div className={cn('mt-1 text-caption', tone === 'ok' ? 'text-ff-success-700' : 'text-secondary')}>{sub}</div>
-    </Panel>
+    </Card>
   )
 }

@@ -3,7 +3,12 @@ import { Link } from 'react-router'
 import { Button } from '../../components/ui/Button'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AgentCard, AgentLabel, Bar, Chip, NetHeader, Panel } from '../../components/network/primitives'
+import { AgentCard, AgentLabel } from '../../components/ui/AgentCard'
+import { Badge, StatusBadge } from '../../components/ui/Badge'
+import { Bar } from '../../components/ui/Bar'
+import { Card } from '../../components/ui/Card'
+import { KeyValueRow } from '../../components/ui/KeyValueRow'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { RouteTrack, type TrackStop } from '../../components/network/RouteTrack'
 import { MARCUS } from '../../data/network'
 import { cn } from '../../lib/cn'
@@ -20,10 +25,10 @@ export function DriverDetailPage() {
   const { t } = useTranslation()
   return (
     <>
-      <NetHeader
+      <PageHeader
         back={{ to: '/drivers', label: t('network.drivers.backToList') }}
         avatar={<Avatar name={MARCUS.name} size={64} className="-ms-1" />}
-        crumb={t('network.drivers.detail.crumb', { code: MARCUS.code, license: MARCUS.license, base: MARCUS.homeBase })}
+        breadcrumb={t('network.drivers.detail.crumb', { code: MARCUS.code, license: MARCUS.license, base: MARCUS.homeBase })}
         title={MARCUS.name}
         actions={
           <>
@@ -36,14 +41,14 @@ export function DriverDetailPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4">
-          <Panel className="p-6">
+          <Card className="p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex min-w-0 flex-wrap items-center gap-3 text-body-sm text-secondary">
-                <Chip tone="ai" dot>{t('network.drivers.status.driving')}</Chip>
+                <StatusBadge status="driving">{t('network.drivers.status.driving')}</StatusBadge>
                 <span className="min-w-0 truncate text-primary">{t('network.drivers.detail.onShipment', { shipment: MARCUS.shipment, customer: MARCUS.customer, pallets: MARCUS.pallets })}</span>
                 <span className="text-tertiary">{t('network.drivers.detail.updated')}</span>
               </div>
-              <Chip tone="warn" icon="alert">{t('network.drivers.detail.atRisk')}</Chip>
+              <StatusBadge status="atRisk">{t('network.drivers.detail.atRisk')}</StatusBadge>
             </div>
             <div className="mt-6 flex flex-col gap-6 md:flex-row md:items-start">
               <div className="min-w-0 flex-1">
@@ -60,10 +65,10 @@ export function DriverDetailPage() {
                 </div>
               </div>
             </div>
-          </Panel>
+          </Card>
 
           <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_340px]">
-            <Panel>
+            <Card>
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-h2 text-primary">{t('network.drivers.detail.hos')}</h2>
                 <span className="text-caption text-tertiary">{t('network.drivers.detail.elds')}</span>
@@ -83,7 +88,7 @@ export function DriverDetailPage() {
                 <Icon name="clock" size={14} />
                 {t('network.drivers.detail.breakNote')}
               </div>
-            </Panel>
+            </Card>
             <div className="grid grid-cols-2 gap-4">
               <Metric label={t('network.drivers.detail.onTime')} value={MARCUS.onTime} sub={t('network.drivers.detail.onTimeSub')} subTone="ok" />
               <Metric label={t('network.drivers.detail.rating')} value={MARCUS.rating} sub={t('network.drivers.detail.ratingSub')} />
@@ -93,7 +98,7 @@ export function DriverDetailPage() {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            <Panel>
+            <Card>
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="text-h2 text-primary">{t('network.drivers.detail.recent')}</h2>
                 <Link to="/shipments" className="focus-ring inline-flex items-center gap-1 text-body-sm font-medium text-ff-brand-500 hover:underline">
@@ -109,11 +114,11 @@ export function DriverDetailPage() {
                       <div className="truncate text-body-md text-primary">{r.route}</div>
                       <div className="text-caption text-tertiary">{r.id} · {r.when}</div>
                     </div>
-                    <Chip tone="ok" icon="check">{t('network.drivers.detail.onTimeChip')}</Chip>
+                    <Badge tone="success" icon="check">{t('network.drivers.detail.onTimeChip')}</Badge>
                   </li>
                 ))}
               </ul>
-            </Panel>
+            </Card>
             <AgentCard>
               <AgentLabel>{t('network.drivers.detail.insightLabel')}</AgentLabel>
               <h3 className="mt-4 text-h2 text-primary">{t('network.drivers.detail.insightTitle')}</h3>
@@ -127,12 +132,12 @@ export function DriverDetailPage() {
         </div>
 
         <aside className="flex min-w-0 flex-col gap-4">
-          <div className="overflow-hidden rounded-card border border-line bg-surface">
+          <Card tone="surface" padded={false} className="overflow-hidden">
             <div className="relative flex h-48 items-center justify-center bg-gradient-to-br from-ff-neutral-50 to-muted">
               <Icon name="truck" size={64} className="text-tertiary" />
               <div className="absolute start-3 top-3 flex gap-2">
-                <Chip tone="ok" dot>{t('network.drivers.detail.inService')}</Chip>
-                <Chip tone="ai" icon="ai">{t('network.drivers.detail.health', { score: 86 })}</Chip>
+                <StatusBadge status="inService">{t('network.drivers.detail.inService')}</StatusBadge>
+                <Badge tone="ai" icon="ai">{t('network.drivers.detail.health', { score: 86 })}</Badge>
               </div>
             </div>
             <div className="p-5">
@@ -148,18 +153,15 @@ export function DriverDetailPage() {
                 <Icon name="chevronRight" size={14} />
               </div>
             </div>
-          </div>
-          <Panel>
+          </Card>
+          <Card>
             <h2 className="mb-2 text-overline uppercase text-tertiary">{t('network.drivers.detail.profile')}</h2>
             <dl>
               {MARCUS.profile.map((p) => (
-                <div key={p.key} className="flex items-center justify-between gap-4 border-b border-line py-3 last:border-b-0">
-                  <dt className="text-body-md text-secondary">{t(`network.drivers.detail.profileRows.${p.key}`)}</dt>
-                  <dd className="text-end text-body-md tabular text-primary">{p.value}</dd>
-                </div>
+                <KeyValueRow key={p.key} label={t(`network.drivers.detail.profileRows.${p.key}`)} value={p.value} />
               ))}
             </dl>
-          </Panel>
+          </Card>
         </aside>
       </div>
     </>
@@ -168,11 +170,11 @@ export function DriverDetailPage() {
 
 function Metric({ label, value, sub, subTone }: { label: string; value: string; sub: string; subTone?: 'ok' }) {
   return (
-    <Panel className="flex flex-col justify-between">
+    <Card className="flex flex-col justify-between">
       <div className="text-overline uppercase text-tertiary">{label}</div>
       <div className="mt-3 text-metric-lg tabular text-primary">{value}</div>
       <div className={cn('mt-1 text-caption', subTone === 'ok' ? 'text-ff-success-700' : 'text-secondary')}>{sub}</div>
-    </Panel>
+    </Card>
   )
 }
 

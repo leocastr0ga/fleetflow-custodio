@@ -1,12 +1,22 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
 import { Button, IconButton } from '../ui/Button'
 import { Avatar } from '../ui/Avatar'
 import { EmptyState } from '../ui/EmptyState'
 import { Switch } from '../ui/Switch'
+import { AgentCard, AgentLabel, AgentTag, AiOrb } from '../ui/AgentCard'
+import { Badge, StatusBadge } from '../ui/Badge'
+import { Card } from '../ui/Card'
+import { SegmentedControl } from '../ui/Controls'
+import { Field } from '../ui/Field'
+import { KeyValueRow } from '../ui/KeyValueRow'
+import { Modal } from '../ui/Modal'
+import { PageHeader } from '../ui/PageHeader'
+import { PressableRow } from '../ui/PressableRow'
+import { TextField, Textarea } from '../ui/TextField'
 import { Icon } from '../icons/Icon'
-import { AgentCard, AgentLabel, AgentMark, Chip, FieldShell, FieldText, NetDialog, Segmented } from './primitives'
+import { TextEntry } from './form'
 import { ACME, THREADS, THREAD_MESSAGES, THREAD_SUGGESTIONS, type Thread } from '../../data/network'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { cn } from '../../lib/cn'
@@ -24,28 +34,25 @@ export function InboxView({ threadId }: { threadId: string }) {
 
   return (
     <>
-      <header className="mb-7 flex flex-wrap items-start justify-between gap-x-4 gap-y-4">
-        <div>
-          <div className="text-overline uppercase text-tertiary">{t('network.communication.crumb')}</div>
-          <h1 className="mt-1 text-h1 text-primary md:text-display-lg">{t('network.communication.title')}</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="focus-ring hidden h-10 w-72 items-center gap-2 rounded-full bg-subtle px-4 text-tertiary md:flex">
-            <Icon name="search" size={16} />
-            <input aria-label={t('network.header.searchPlaceholder')} placeholder={t('network.header.searchPlaceholder')} className="min-w-0 flex-1 bg-transparent text-body-md text-primary outline-none placeholder:text-tertiary" />
-            <kbd className="rounded-xs bg-surface px-1.5 py-0.5 text-caption text-tertiary">⌘K</kbd>
-          </label>
-          <Button variant="secondary" icon="fileText" onClick={() => modal.open('templates')}>{t('network.communication.templatesButton')}</Button>
-          <Button variant="primary" icon="edit" onClick={() => modal.open('new-message')}>{t('network.communication.newMessage')}</Button>
-        </div>
-      </header>
+      <PageHeader
+        breadcrumb={t('network.communication.crumb')}
+        title={t('network.communication.title')}
+        search={{ placeholder: t('network.header.searchPlaceholder') }}
+        utilities={false}
+        actions={
+          <>
+            <Button variant="secondary" icon="fileText" onClick={() => modal.open('templates')}>{t('network.communication.templatesButton')}</Button>
+            <Button variant="primary" icon="edit" onClick={() => modal.open('new-message')}>{t('network.communication.newMessage')}</Button>
+          </>
+        }
+      />
 
       <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)_300px]">
         <section className="flex min-w-0 flex-col gap-3">
-          <Segmented
+          <SegmentedControl
             label={t('network.communication.showFrom')}
             value={kind}
-            onChange={setKind}
+            onValueChange={setKind}
             options={[
               { value: 'customers', label: t('network.communication.kinds.customers') },
               { value: 'drivers', label: t('network.communication.kinds.drivers') },
@@ -83,7 +90,7 @@ export function InboxView({ threadId }: { threadId: string }) {
           )}
         </section>
 
-        <section className="flex min-w-0 flex-col overflow-hidden rounded-card border border-line bg-surface">
+        <Card tone="surface" padded={false} className="flex min-w-0 flex-col overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
             <div className="flex min-w-0 items-center gap-3">
               <Avatar name={thread.name} size={40} />
@@ -104,16 +111,13 @@ export function InboxView({ threadId }: { threadId: string }) {
             </div>
           </div>
 
-          <div className="flex min-h-[420px] flex-1 flex-col gap-4 overflow-y-auto px-5 py-6">
+          <div className="flex min-h-105 flex-1 flex-col gap-4 overflow-y-auto px-5 py-6">
             <div className="text-center text-overline uppercase text-tertiary">{t('network.communication.today')}</div>
             {messages.map((m) => {
               if (m.from === 'event') {
                 return (
                   <div key={m.id} className="flex justify-center">
-                    <span className="inline-flex items-center gap-2 rounded-full bg-ff-ai-50 px-3 py-1.5 text-caption font-medium text-ff-brand-600">
-                      <AgentMark size={16} />
-                      {m.text}
-                    </span>
+                    <AgentTag>{m.text}</AgentTag>
                   </div>
                 )
               }
@@ -122,7 +126,7 @@ export function InboxView({ threadId }: { threadId: string }) {
                   <div key={m.id} className="flex flex-col items-end gap-1">
                     <div className="max-w-[80%] rounded-card bg-inverse px-4 py-3 text-body-md text-inverse-text">{m.text}</div>
                     <div className="flex items-center gap-2 text-caption text-tertiary">
-                      <AgentMark size={14} />
+                      <AiOrb size={14} />
                       {m.meta}
                     </div>
                   </div>
@@ -138,9 +142,9 @@ export function InboxView({ threadId }: { threadId: string }) {
           </div>
 
           {isAcme && (
-            <div className="m-4 rounded-card border border-ff-brand-200 bg-ff-ai-50 p-4">
+            <AgentCard className="m-4 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <Chip tone="ai" className="gap-2"><AgentMark size={16} />{t('network.communication.draft.chip')}</Chip>
+                <AgentTag>{t('network.communication.draft.chip')}</AgentTag>
                 <span className="flex items-center gap-2 text-caption text-secondary">
                   {t('network.communication.draft.to')}
                   <Avatar name="Sarah Mitchell" size={20} />
@@ -156,18 +160,18 @@ export function InboxView({ threadId }: { threadId: string }) {
                   <Button variant="dark" size="sm" icon="send">{t('common.send')}</Button>
                 </div>
               </div>
-            </div>
+            </AgentCard>
           )}
-        </section>
+        </Card>
 
         {isAcme && (
           <aside className="flex min-w-0 flex-col gap-4">
             <div>
               <div className="mb-2 text-overline uppercase text-tertiary">{t('network.communication.side.shipment')}</div>
-              <div className="rounded-card bg-subtle p-4">
+              <Card className="p-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-body-md font-medium text-primary">SF-48291</span>
-                  <Chip tone="warn" icon="alert">{t('network.drivers.detail.atRisk')}</Chip>
+                  <StatusBadge status="atRisk">{t('network.drivers.detail.atRisk')}</StatusBadge>
                 </div>
                 <div className="mt-3 flex items-center gap-3">
                   <span className="inline-flex size-8 items-center justify-center rounded-md bg-ff-brand-500 text-white"><Icon name="package" size={14} /></span>
@@ -188,20 +192,20 @@ export function InboxView({ threadId }: { threadId: string }) {
                 </ol>
                 <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3 text-body-sm">
                   <span className="flex items-center gap-2"><Avatar name="Marcus Johnson" size={24} />Marcus Johnson</span>
-                  <Chip tone="warn" icon="gauge">{t('network.communication.side.medium')}</Chip>
+                  <Badge tone="warning" icon="gauge">{t('network.communication.side.medium')}</Badge>
                 </div>
-              </div>
+              </Card>
             </div>
 
-            <div className="rounded-card bg-subtle p-4">
+            <Card className="p-4">
               <div className="mb-2 text-overline uppercase text-tertiary">{t('network.communication.side.customer')}</div>
               <dl>
-                <SideRow label={t('network.communication.side.account')}>Acme Retail · Enterprise</SideRow>
-                <SideRow label={t('network.customers.detail.prefers')}>{ACME.prefers}</SideRow>
-                <SideRow label={t('network.communication.side.health')}><span className="text-ff-success-700">86 / 100</span></SideRow>
-                <SideRow label={t('network.communication.side.openThreads')}>2</SideRow>
+                <KeyValueRow className="py-2.5" label={t('network.communication.side.account')} value="Acme Retail · Enterprise" />
+                <KeyValueRow className="py-2.5" label={t('network.customers.detail.prefers')} value={ACME.prefers} />
+                <KeyValueRow className="py-2.5" label={t('network.communication.side.health')} value={<span className="text-ff-success-700">86 / 100</span>} />
+                <KeyValueRow className="py-2.5" label={t('network.communication.side.openThreads')} value="2" />
               </dl>
-            </div>
+            </Card>
 
             <AgentCard>
               <AgentLabel>{t('network.communication.side.summary')}</AgentLabel>
@@ -211,27 +215,18 @@ export function InboxView({ threadId }: { threadId: string }) {
             <div className="flex flex-col gap-2">
               <div className="text-overline uppercase text-tertiary">{t('network.communication.side.suggested')}</div>
               {THREAD_SUGGESTIONS.map((s) => (
-                <button key={s} type="button" className="focus-ring rounded-full border border-strong bg-surface px-3.5 py-2 text-start text-body-sm text-primary hover:bg-subtle">
+                <PressableRow key={s} className="rounded-full! border border-strong bg-surface px-3.5 py-2 text-body-sm text-primary">
                   {s}
-                </button>
+                </PressableRow>
               ))}
             </div>
           </aside>
         )}
       </div>
 
-      <NewMessageDialog open={modal.isOpen('new-message')} onOpenChange={(o) => !o && modal.close()} />
-      <TemplatesDialog open={modal.isOpen('templates')} onOpenChange={(o) => !o && modal.close()} />
+      <NewMessageFlow open={modal.isOpen('new-message')} onOpenChange={(o) => !o && modal.close()} />
+      <TemplatesFlow open={modal.isOpen('templates')} onOpenChange={(o) => !o && modal.close()} />
     </>
-  )
-}
-
-function SideRow({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div className="flex items-center justify-between gap-3 border-b border-line py-2.5 last:border-b-0 text-body-sm">
-      <dt className="text-secondary">{label}</dt>
-      <dd className="text-end text-primary">{children}</dd>
-    </div>
   )
 }
 
@@ -239,11 +234,10 @@ function TonePicker() {
   const { t } = useTranslation()
   const [tone, setTone] = useState<'professional' | 'concise' | 'reassuring'>('professional')
   return (
-    <Segmented
-      size="sm"
+    <SegmentedControl
       label={t('network.communication.draft.toneLabel')}
       value={tone}
-      onChange={setTone}
+      onValueChange={setTone}
       options={[
         { value: 'professional', label: t('network.communication.draft.tones.professional') },
         { value: 'concise', label: t('network.communication.draft.tones.concise') },
@@ -253,72 +247,57 @@ function TonePicker() {
   )
 }
 
-export function NewMessageDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function NewMessageFlow({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
   const [channel, setChannel] = useState<'email' | 'sms'>('email')
   return (
-    <NetDialog
+    <Modal
       open={open}
       onOpenChange={onOpenChange}
       label={t('network.communication.newMessage')}
-      eyebrow={
-        <span className="inline-flex items-center gap-2 rounded-full bg-ff-ai-50 px-2.5 py-1 text-caption font-medium text-ff-brand-600">
-          <AgentMark size={16} />
-          {t('network.customers.agent.name')}
-        </span>
-      }
+      eyebrow={<AgentTag className="normal-case">{t('network.customers.agent.name')}</AgentTag>}
       title={t('network.communication.newMessage')}
       description={t('network.communication.newMessageDescription')}
-      footerNote={
-        <>
-          <Icon name="shield" size={14} />
-          {t('network.communication.newMessageNote')}
-        </>
-      }
       footer={
         <>
+          <span className="me-auto flex min-w-0 items-center gap-2 text-caption text-secondary">
+            <Icon name="shield" size={14} />
+            {t('network.communication.newMessageNote')}
+          </span>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
           <Button variant="primary" onClick={() => onOpenChange(false)}>{channel === 'email' ? t('network.communication.sendEmail') : t('network.communication.sendSms')}</Button>
         </>
       }
     >
       <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-1.5">
-          <span className="text-caption text-secondary">{t('network.communication.fields.to')}</span>
-          <div className="flex flex-wrap items-center gap-2 rounded-md border border-strong bg-surface px-2.5 py-2">
-            <span className="inline-flex h-7 items-center gap-2 rounded-full bg-subtle ps-1 pe-2 text-body-sm text-primary">
+        <div className="flex flex-col gap-2">
+          <Field label={t('network.communication.fields.to')}>
+            <TextField placeholder={t('network.communication.fields.addPeople')} />
+          </Field>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex h-7 items-center gap-2 rounded-full bg-subtle ps-1 pe-1 text-body-sm text-primary">
               <Avatar name="Rachel Adams" size={22} />
               Rachel Adams · Vertex Commerce
-              <button type="button" aria-label={t('common.remove')} className="focus-ring inline-flex size-5 items-center justify-center rounded-full text-secondary hover:bg-muted"><Icon name="close" size={12} /></button>
+              <IconButton icon="close" label={t('common.remove')} className="size-5 border-0 bg-transparent" />
             </span>
-            <input aria-label={t('network.communication.fields.addPeople')} placeholder={t('network.communication.fields.addPeople')} className="min-w-24 flex-1 bg-transparent text-body-md text-primary outline-none placeholder:text-tertiary" />
           </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[200px_minmax(0,1fr)]">
           <div className="flex flex-col gap-1.5">
             <span className="text-caption text-secondary">{t('network.communication.fields.channel')}</span>
-            <Segmented label={t('network.communication.fields.channel')} value={channel} onChange={setChannel} options={[{ value: 'email', label: t('network.communication.channels.email') }, { value: 'sms', label: t('network.communication.channels.sms') }]} />
+            <SegmentedControl label={t('network.communication.fields.channel')} value={channel} onValueChange={setChannel} options={[{ value: 'email', label: t('network.communication.channels.email') }, { value: 'sms', label: t('network.communication.channels.sms') }]} />
           </div>
-          <FieldShell label={t('network.communication.fields.about')} tone="plain">
-            <Icon name="package" size={14} className="text-secondary" />
-            <span className="truncate text-body-md text-primary">SF-49412 · Mon, Oct 5</span>
-          </FieldShell>
+          <TextEntry label={t('network.communication.fields.about')} value="SF-49412 · Mon, Oct 5" tone="readonly" />
         </div>
 
-        <FieldText label={t('network.communication.fields.subject')} value="SF-49412 booked for Monday, Oct 5" tone="ai" />
+        <TextEntry label={t('network.communication.fields.subject')} value="SF-49412 booked for Monday, Oct 5" tone="ai" />
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="new-message-body" className="text-caption text-secondary">{t('network.communication.fields.message')}</label>
-          <textarea
-            id="new-message-body"
-            defaultValue={t('network.communication.sample.body')}
-            rows={6}
-            className="focus-ring rounded-md border border-ff-brand-200 bg-ff-ai-50 p-3 text-body-md text-primary outline-none"
-          />
-        </div>
+        <Field label={t('network.communication.fields.message')}>
+          <Textarea defaultValue={t('network.communication.sample.body')} rows={6} className="border-ff-brand-200! bg-ff-ai-50!" />
+        </Field>
       </div>
-    </NetDialog>
+    </Modal>
   )
 }
 
@@ -331,7 +310,7 @@ const TEMPLATES = [
   { key: 'exception', sent: 6, auto: false, asks: true, body: 'Hi {first name}, we are sorry about the issue with {shipment}. {eta}' },
 ] as const
 
-export function TemplatesDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function TemplatesFlow({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation()
   const [sel, setSel] = useState<(typeof TEMPLATES)[number]['key']>('eta')
   const [channel, setChannel] = useState<'sms' | 'email'>('sms')
@@ -341,72 +320,78 @@ export function TemplatesDialog({ open, onOpenChange }: { open: boolean; onOpenC
   const vars = ['first name', 'shipment', 'eta', 'window', 'link', 'driver']
 
   return (
-    <NetDialog
+    <Modal
       open={open}
       onOpenChange={onOpenChange}
       size="xl"
       label={t('network.communication.templates.title')}
-      eyebrow={<span className="inline-flex items-center gap-2 rounded-full bg-ff-ai-50 px-2.5 py-1 text-caption font-medium text-ff-brand-600"><AgentMark size={16} />{t('network.customers.agent.name')}</span>}
+      eyebrow={<AgentTag className="normal-case">{t('network.customers.agent.name')}</AgentTag>}
       title={t('network.communication.templates.title')}
       description={t('network.communication.templates.description')}
-      footerNote={<><Icon name="shield" size={14} />{t('network.communication.templates.footnote')}</>}
       footer={
         <>
+          <span className="me-auto flex min-w-0 items-center gap-2 text-caption text-secondary">
+            <Icon name="shield" size={14} />
+            {t('network.communication.templates.footnote')}
+          </span>
           <Button variant="secondary" onClick={() => onOpenChange(false)}>{t('common.cancel')}</Button>
           <Button variant="primary" onClick={() => onOpenChange(false)}>{t('network.communication.templates.save')}</Button>
         </>
       }
     >
       <div className="grid gap-5 md:grid-cols-[240px_minmax(0,1fr)]">
-        <ul className="flex flex-col gap-1 rounded-card bg-subtle p-2">
+        <Card padded={false} className="p-2">
+        <ul className="flex flex-col gap-1">
           {TEMPLATES.map((x) => {
             const active = x.key === sel
             return (
               <li key={x.key}>
-                <button type="button" aria-pressed={active} onClick={() => setSel(x.key)} className={cn('focus-ring flex w-full items-center justify-between gap-2 rounded-md px-3 py-2.5 text-start', active ? 'bg-surface shadow-drop-sm' : 'hover:bg-muted')}>
+                <PressableRow aria-pressed={active} onClick={() => setSel(x.key)} className={cn('justify-between gap-2! px-3 py-2.5', active && 'bg-surface shadow-drop-sm')}>
                   <span className="min-w-0">
                     <span className="block truncate text-body-sm font-medium text-primary">{t(`network.communication.templates.items.${x.key}.name`)}</span>
                     <span className="block text-caption text-secondary">{x.asks ? t('network.communication.templates.asksFirst', { count: x.sent }) : t('network.communication.templates.sent', { count: x.sent })}</span>
                   </span>
-                  {x.auto && <Chip tone="ok">{t('network.communication.templates.auto')}</Chip>}
-                </button>
+                  {x.auto && <Badge tone="success">{t('network.communication.templates.auto')}</Badge>}
+                </PressableRow>
               </li>
             )
           })}
           <li>
-            <button type="button" className="focus-ring flex w-full items-center gap-2 rounded-md px-3 py-2.5 text-body-sm font-medium text-ff-brand-500 hover:bg-muted">
+            <PressableRow className="gap-2! px-3 py-2.5 text-body-sm font-medium text-ff-brand-500">
               <Icon name="plus" size={14} />
               {t('network.communication.templates.new')}
-            </button>
+            </PressableRow>
           </li>
         </ul>
+        </Card>
 
         <div className="flex min-w-0 flex-col gap-4">
           <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
-            <FieldText label={t('network.communication.templates.name')} value={t(`network.communication.templates.items.${tpl.key}.name`)} tone="readonly" />
+            <TextEntry key={tpl.key} label={t('network.communication.templates.name')} value={t(`network.communication.templates.items.${tpl.key}.name`)} tone="readonly" />
             <div className="flex flex-col gap-1.5">
               <span className="text-caption text-secondary">{t('network.communication.fields.channel')}</span>
-              <Segmented label={t('network.communication.fields.channel')} value={channel} onChange={setChannel} options={[{ value: 'sms', label: 'SMS' }, { value: 'email', label: t('network.communication.channels.email') }]} />
+              <SegmentedControl label={t('network.communication.fields.channel')} value={channel} onValueChange={setChannel} options={[{ value: 'sms', label: 'SMS' }, { value: 'email', label: t('network.communication.channels.email') }]} />
             </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="template-body" className="text-caption text-secondary">{t('network.communication.templates.message')}</label>
-            <textarea id="template-body" key={tpl.key} defaultValue={body} rows={3} className="focus-ring rounded-md border border-strong bg-surface p-3 text-body-md text-primary outline-none" />
+            <Field label={t('network.communication.templates.message')}>
+              <Textarea key={tpl.key} defaultValue={body} rows={3} />
+            </Field>
             <div className="flex flex-wrap items-center justify-between gap-2 text-caption text-secondary">
               <span className="tabular">{t('network.communication.templates.count', { count: body.length })}</span>
               <div className="flex flex-wrap gap-1.5">
                 {vars.map((v) => (
-                  <span key={v} className="rounded-full bg-ff-ai-50 px-2 py-0.5 text-caption text-ff-brand-600">{`{${v}}`}</span>
+                  <Badge key={v} tone="ai">{`{${v}}`}</Badge>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="rounded-md bg-subtle p-4">
+          <Card className="p-4">
             <div className="mb-2 text-overline uppercase text-tertiary">{t('network.communication.templates.preview')}</div>
             <p className="text-body-sm text-primary">{body.replace('{first name}', 'Ethan').replace('{shipment}', 'SF-48291').replace('{eta}', '3:18 PM').replace('{window}', '3:00 to 3:30 PM').replace('{link}', 'track.westbayfreight.com/s/48291').replace('{time}', '2:10 PM').replace('{date}', 'Mon, Oct 5').replace('{invoice}', 'INV-20931')}</p>
-          </div>
+          </Card>
 
           <label className="flex items-start justify-between gap-4">
             <span>
@@ -417,6 +402,6 @@ export function TemplatesDialog({ open, onOpenChange }: { open: boolean; onOpenC
           </label>
         </div>
       </div>
-    </NetDialog>
+    </Modal>
   )
 }

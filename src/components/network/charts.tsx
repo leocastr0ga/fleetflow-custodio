@@ -29,7 +29,7 @@ export function EngineHoursChart({ labels, driving, idle, target, todayIndex, ar
         {ticks.map((tk) => (
           <g key={tk}>
             <line x1={padL} x2={W} y1={y(tk)} y2={y(tk)} className="stroke-line" strokeDasharray={tk === target ? '6 4' : undefined} stroke={tk === target ? '#18a058' : undefined} />
-            <text x={0} y={y(tk) + 4} className="fill-tertiary text-[11px]">{tk}h</text>
+            <text x={0} y={y(tk) + 4} className="fill-tertiary text-overline">{tk}h</text>
           </g>
         ))}
         {labels.map((_, i) => {
@@ -44,7 +44,7 @@ export function EngineHoursChart({ labels, driving, idle, target, todayIndex, ar
             </g>
           )
         })}
-        {labels.map((l, i) => (i % 2 === 0 ? <text key={`l-${l}`} x={padL + slot * i + slot / 2} y={H - 4} textAnchor="middle" className="fill-tertiary text-[11px]">{l}</text> : null))}
+        {labels.map((l, i) => (i % 2 === 0 ? <text key={`l-${l}`} x={padL + slot * i + slot / 2} y={H - 4} textAnchor="middle" className="fill-tertiary text-overline">{l}</text> : null))}
       </svg>
       {h !== null && (
         <div
@@ -82,16 +82,16 @@ export function OnTimeLineChart({ points, target, ariaLabel, xLabels }: { points
       {[94, 96, 98].map((g) => (
         <g key={g}>
           <line x1={padL} x2={W} y1={y(g)} y2={y(g)} className="stroke-line" />
-          <text x={0} y={y(g) + 4} className="fill-tertiary text-[11px]">{g}%</text>
+          <text x={0} y={y(g) + 4} className="fill-tertiary text-overline">{g}%</text>
         </g>
       ))}
       <line x1={padL} x2={W} y1={y(target)} y2={y(target)} stroke="#18a058" strokeDasharray="5 4" />
       <path d={area} fill="#6c3bff" fillOpacity={0.06} />
       <path d={d} fill="none" stroke="#111113" strokeWidth={2} strokeLinejoin="round" />
       <circle cx={x(last)} cy={y(points[last].v)} r={4.5} fill="#fff" stroke="#111113" strokeWidth={2} />
-      <text x={x(0)} y={H - 4} className="fill-tertiary text-[11px]">{xLabels[0]}</text>
-      <text x={x(Math.round(last / 2))} y={H - 4} textAnchor="middle" className="fill-tertiary text-[11px]">{xLabels[1]}</text>
-      <text x={W} y={H - 4} textAnchor="end" className="fill-tertiary text-[11px]">{xLabels[2]}</text>
+      <text x={x(0)} y={H - 4} className="fill-tertiary text-overline">{xLabels[0]}</text>
+      <text x={x(Math.round(last / 2))} y={H - 4} textAnchor="middle" className="fill-tertiary text-overline">{xLabels[1]}</text>
+      <text x={W} y={H - 4} textAnchor="end" className="fill-tertiary text-overline">{xLabels[2]}</text>
     </svg>
   )
 }
