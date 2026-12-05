@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { PageHeader } from '../../components/shell/PageHeader'
-import { Segmented } from '../../components/intelligence/Segmented'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { SegmentedControl } from '../../components/ui/Controls'
 import { Icon } from '../../components/icons/Icon'
 import { setLanguage, type Lang } from '../../i18n'
 import { SCREEN_GROUPS } from '../../data/intelligence-system'
@@ -20,20 +20,14 @@ export function ScreensPage() {
       <PageHeader
         breadcrumb={`${total} screens`}
         title="Screen index"
+        search={{ placeholder: t('intelligence.system.screens.find'), value: query, onChange: setQuery }}
         actions={
-          <>
-            <label className="relative">
-              <span className="sr-only">{t('intelligence.system.screens.find')}</span>
-              <Icon name="search" size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-tertiary" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} type="search" placeholder={t('intelligence.system.screens.find')} className="focus-ring h-10 w-64 rounded-full bg-muted ps-10 pe-4 text-body-md text-primary placeholder:text-tertiary" />
-            </label>
-            <Segmented
-              label={t('intelligence.system.screens.language')}
-              value={lang}
-              onChange={(v) => setLanguage(v)}
-              options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]}
-            />
-          </>
+          <SegmentedControl
+            label={t('intelligence.system.screens.language')}
+            value={lang}
+            onValueChange={(v) => setLanguage(v)}
+            options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]}
+          />
         }
       />
       <p className="-mt-4 mb-7 text-body-md text-secondary">Every frame in the FleetFlow kit, live in code. Each link opens the screen with its state or dialog.</p>

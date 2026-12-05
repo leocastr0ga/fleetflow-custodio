@@ -1,11 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import { PageHeader } from '../../components/shell/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Card } from '../../components/ui/Card'
 import { Button } from '../../components/ui/Button'
 import { Icon } from '../../components/icons/Icon'
-import { AgentCard } from '../../components/intelligence/AgentCard'
-import { AiOrb } from '../../components/intelligence/AgentTag'
-import { PauseAgentsDialog } from '../../components/intelligence/Modals'
+import { AiOrb } from '../../components/ui/AgentCard'
+import { AgentSpecOverview } from '../../components/intelligence/AgentSpec'
+import { PauseAgentsFlow } from '../../components/intelligence/Modals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { AGENTS, AGENT_SUMMARY, ASKS_FIRST, RUNS_ON_OWN } from '../../data/intelligence'
 
@@ -16,12 +17,6 @@ export function AgentsPage() {
 
   const actions = (
     <>
-      <label className="relative hidden lg:block">
-        <span className="sr-only">{t('intelligence.agents.search')}</span>
-        <Icon name="search" size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-tertiary" />
-        <input type="search" placeholder={t('intelligence.agents.searchPlaceholder')} className="focus-ring h-10 w-72 rounded-full bg-muted ps-10 pe-12 text-body-md text-primary placeholder:text-tertiary" />
-        <kbd className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 rounded-sm bg-surface px-1.5 text-caption text-tertiary">⌘K</kbd>
-      </label>
       <Button variant="secondary" icon="file" onClick={() => navigate('/agents/activity')}>{t('intelligence.agents.activityLog')}</Button>
       <Button variant="secondary" icon="shield">{t('intelligence.agents.permissions')}</Button>
       <Button variant="dark" icon="lock" onClick={() => modal.open('pause-all')}>{t('intelligence.agents.pauseAll')}</Button>
@@ -30,12 +25,12 @@ export function AgentsPage() {
 
   return (
     <>
-      <PageHeader breadcrumb={t('intelligence.agents.crumb')} title={t('nav.agents')} actions={actions} />
+      <PageHeader breadcrumb={t('intelligence.agents.crumb')} title={t('nav.agents')} search={{ placeholder: t('intelligence.agents.searchPlaceholder') }} actions={actions} />
 
-      <section aria-label={t('intelligence.agents.summaryLabel')} className="grid gap-6 rounded-card bg-inverse p-6 text-inverse-text lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:p-8">
+      <Card tone="inverse" padded={false} role="region" aria-label={t('intelligence.agents.summaryLabel')} className="grid gap-6 p-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] lg:p-8">
         <div className="flex min-w-0 flex-col gap-6">
           <div className="flex items-center gap-3 text-caption uppercase tracking-wide text-inverse-muted">
-            <AiOrb className="size-5" />
+            <AiOrb size={20} />
             {t('intelligence.agents.live', { count: 6 })}
           </div>
           <p className="text-statement text-inverse-text md:text-h1">{t('intelligence.agents.headline', { actions: AGENT_SUMMARY.actions, automatic: AGENT_SUMMARY.automatic, awaiting: AGENT_SUMMARY.awaiting })}</p>
@@ -60,13 +55,13 @@ export function AgentsPage() {
             </ul>
           </div>
         </div>
-      </section>
+      </Card>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        {AGENTS.map((a) => <AgentCard key={a.key} agent={a} />)}
+        {AGENTS.map((a) => <AgentSpecOverview key={a.key} agent={a} />)}
       </div>
 
-      <PauseAgentsDialog open={modal.isOpen('pause-all')} onClose={modal.close} />
+      <PauseAgentsFlow open={modal.isOpen('pause-all')} onClose={modal.close} />
     </>
   )
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useParams } from 'react-router'
-import { PageHeader } from '../../components/shell/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { KIT_SECTIONS, KitSectionContent, type KitSectionKey } from '../../components/system/KitSections'
 import { cn } from '../../lib/cn'
 

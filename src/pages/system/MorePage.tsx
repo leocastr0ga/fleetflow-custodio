@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { PageHeader } from '../../components/shell/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { CountBadge } from '../../components/ui/Badge'
+import { PressableRow } from '../../components/ui/PressableRow'
 import { Avatar } from '../../components/ui/Avatar'
 import { Button } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
@@ -25,12 +27,12 @@ export function MorePage() {
               <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-subtle"><Icon name={item.icon} size={18} /></span>
               <span className="min-w-0 flex-1 text-body-md text-primary">{item.label}</span>
               {item.count && <span className="tabular text-body-sm text-secondary">{item.count}</span>}
-              {item.badge !== undefined && <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-inverse px-1.5 text-[11px] font-semibold leading-5 text-inverse-text">{item.badge}</span>}
+              {item.badge !== undefined && <CountBadge count={item.badge} tone="dark" />}
               <Icon name="chevronRight" size={14} className="text-tertiary" />
             </>
           )
           const cls = 'focus-ring flex min-h-14 items-center gap-3 px-4 py-2 hover:bg-subtle'
-          if (item.overlay) return <button key={item.label} type="button" onClick={() => overlay.open(item.overlay!)} className={`${cls} w-full text-start`}>{row}</button>
+          if (item.overlay) return <PressableRow key={item.label} onClick={() => overlay.open(item.overlay!)} className={`${cls} rounded-none`}>{row}</PressableRow>
           return <Link key={item.label} to={item.to} className={cls}>{row}</Link>
         })}
       </Card>

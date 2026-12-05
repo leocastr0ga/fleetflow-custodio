@@ -2,7 +2,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, type ButtonVariant } from '../ui/Button'
-import { Badge, StatusChip, type Tone } from '../ui/Badge'
+import { Badge, StatusBadge, type Tone } from '../ui/Badge'
 import { Avatar } from '../ui/Avatar'
 import { Card, CardHeader } from '../ui/Card'
 import { MetricTile } from '../ui/MetricTile'
@@ -12,13 +12,16 @@ import { Switch } from '../ui/Switch'
 import { Checkbox } from '../ui/Checkbox'
 import { RadioGroup } from '../ui/RadioGroup'
 import { TextField } from '../ui/TextField'
+import { Field } from '../ui/Field'
+import { SegmentedControl } from '../ui/Controls'
+import { Delta } from '../ui/Stats'
+import { AgentCard, AgentKicker, AgentTag, AiOrb } from '../ui/AgentCard'
 import { Select } from '../ui/Select'
 import { EmptyState } from '../ui/EmptyState'
 import { Icon } from '../icons/Icon'
 import { ICON_MAP, type IconName } from '../icons/icon-map'
-import { AgentCard } from '../intelligence/AgentCard'
-import { AgentTag, AiOrb } from '../intelligence/AgentTag'
-import { Segmented } from '../intelligence/Segmented'
+import { NetworkMap } from '../ui/NetworkMap'
+import { AgentSpecOverview } from '../intelligence/AgentSpec'
 import { BarChart, Donut, LineChart, ChartLegendDot } from '../intelligence/Charts'
 import { AGENTS, EXCEPTION_MIX, ON_TIME_SERIES, SHIPMENT_VOLUME } from '../../data/intelligence'
 import { cn } from '../../lib/cn'
@@ -62,7 +65,7 @@ const TYPE_SCALE: { name: string; cls: string }[] = [
 ]
 
 const BUTTON_VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'ghost', 'dark', 'danger']
-const TONES: Tone[] = ['success', 'warning', 'danger', 'neutral', 'brand', 'ai']
+const TONES: Tone[] = ['success', 'warning', 'danger', 'neutral', 'brand', 'ai', 'lime', 'dark']
 
 function Tokens() {
   return (
@@ -120,12 +123,12 @@ function CoreSection() {
       </Block>
       <Block title="Status">
         <div className="flex flex-wrap gap-2">
-          <StatusChip tone="success" icon="checkCircle">Delivered</StatusChip>
-          <StatusChip tone="warning" icon="warningCircle">At Risk</StatusChip>
-          <StatusChip tone="danger" icon="errorCircle">Failed Delivery</StatusChip>
-          <StatusChip tone="brand" icon="truck">In Transit</StatusChip>
-          <StatusChip tone="neutral" icon="prohibit">Cancelled</StatusChip>
-          <StatusChip tone="ai" icon="aiBrain">AI watching</StatusChip>
+          <Badge tone="success" icon="checkCircle">Delivered</Badge>
+          <Badge tone="warning" icon="warningCircle">At Risk</Badge>
+          <Badge tone="danger" icon="errorCircle">Failed Delivery</Badge>
+          <Badge tone="brand" icon="truck">In Transit</Badge>
+          <Badge tone="neutral" icon="prohibit">Cancelled</Badge>
+          <Badge tone="ai" icon="aiBrain">AI watching</Badge>
         </div>
         <div className="flex flex-wrap gap-2">{TONES.map((tn) => <Badge key={tn} tone={tn}>{tn}</Badge>)}</div>
       </Block>
@@ -137,7 +140,7 @@ function CoreSection() {
       <Block title="Controls">
         <div className="flex flex-wrap items-center gap-6">
           <Tabs label="Shipments" value={tab} onValueChange={setTab} items={[{ value: 'shipments', label: 'Shipments', count: 1284 }, { value: 'delayed', label: 'Delayed', count: 37 }]} />
-          <Segmented label={t('intelligence.analytics.range')} value={seg} onChange={setSeg} options={[{ value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }, { value: 'quarter', label: 'Quarter' }]} />
+          <SegmentedControl label={t('intelligence.analytics.range')} value={seg} onValueChange={setSeg} options={[{ value: '7d', label: '7 days' }, { value: '30d', label: '30 days' }, { value: 'quarter', label: 'Quarter' }]} />
           <Switch checked={sw} onCheckedChange={setSw} label="Live map" />
           <Checkbox defaultChecked label="Selected" />
           <RadioGroup label="Plan" value={radio} onValueChange={setRadio} options={[{ value: 'pro', label: 'Pro' }, { value: 'team', label: 'Team' }]} />
@@ -145,11 +148,12 @@ function CoreSection() {
       </Block>
       <Block title="Fields">
         <div className="grid gap-4 md:grid-cols-3">
-          <TextField label="Work email" defaultValue="sarah.bennett@westbay.com" />
-          <div className="flex flex-col gap-1.5">
-            <span className="text-body-sm text-secondary">Lane</span>
+          <Field label="Work email">
+            <TextField type="email" defaultValue="sarah.bennett@westbay.com" />
+          </Field>
+          <Field label="Lane">
             <Select value="north" onValueChange={() => undefined} label="Lane" options={[{ value: 'north', label: 'Northern California' }]} className="w-full" />
-          </div>
+          </Field>
           <EmptyState title="No shipments match these filters" description="Clear a filter or widen the date range." action={<Button variant="secondary" size="sm">Clear filters</Button>} />
         </div>
       </Block>
@@ -159,7 +163,7 @@ function CoreSection() {
           {(Object.keys(ICON_MAP) as IconName[]).map((n) => (
             <div key={n} className="flex flex-col items-center gap-1 rounded-sm bg-subtle p-2 text-center">
               <Icon name={n} size={18} />
-              <span className="w-full truncate text-[10px] text-tertiary">{n}</span>
+              <span className="w-full truncate text-overline text-tertiary">{n}</span>
             </div>
           ))}
         </div>
@@ -173,8 +177,8 @@ function CardsSection() {
     <>
       <Block title="Metric card">
         <div className="grid gap-4 md:grid-cols-3">
-          <Card tone="subtle"><MetricTile label="Active shipments" value="1,284" delta={<span className="rounded-full bg-ff-lime-400 px-2 py-0.5 text-caption text-ff-black">+8.4%</span>} sub="vs 1,184 last Saturday" /></Card>
-          <Card tone="subtle"><MetricTile label="Delayed" value="37" delta={<StatusChip tone="danger">+6</StatusChip>} sub="since 9:00 AM" /></Card>
+          <Card tone="subtle"><MetricTile label="Active shipments" value="1,284" delta={<Delta tone="lime">+8.4%</Delta>} sub="vs 1,184 last Saturday" /></Card>
+          <Card tone="subtle"><MetricTile label="Delayed" value="37" delta={<Badge tone="danger">+6</Badge>} sub="since 9:00 AM" /></Card>
           <Card tone="inverse"><MetricTile label="Awaiting you" value="3" sub="AI watching" /></Card>
         </div>
       </Block>
@@ -245,15 +249,16 @@ function AiSection() {
     <>
       <Block title="AI tag">
         <div className="flex flex-wrap items-center gap-3">
-          <AgentTag name="Dispatch Agent" />
-          <AgentTag name="Dispatch Agent" dark />
-          <span className="inline-flex size-8 items-center justify-center rounded-full bg-inverse"><AiOrb /></span>
+          <AgentTag>Dispatch Agent</AgentTag>
+          <Badge tone="dark">Dispatch Agent</Badge>
+          <AgentKicker>Route agent flagged · 26 min ago</AgentKicker>
+          <AiOrb size={32} />
         </div>
       </Block>
       <Block title="Recommendation">
         <div className="grid gap-4 lg:grid-cols-2">
           <Card tone="surface" className="flex flex-col gap-4">
-            <div className="flex items-center justify-between"><AgentTag name="Dispatch Agent" /><span className="text-caption text-secondary">92% confidence · 26 min ago</span></div>
+            <div className="flex items-center justify-between"><AgentTag>Dispatch Agent</AgentTag><span className="text-caption text-secondary">92% confidence · 26 min ago</span></div>
             <h3 className="text-h2 text-primary">Reroute SF-48291 via I-680</h3>
             <dl className="grid gap-3 text-body-sm">
               <div><dt className="text-overline uppercase text-tertiary">What happened</dt><dd className="text-primary">Shipment is 47 min behind plan and will land 19 min after the window.</dd></div>
@@ -265,19 +270,19 @@ function AiSection() {
               <div><div className="text-metric-md text-ff-success-700">Kept</div><div className="text-caption text-secondary">Delivery window</div></div>
             </div>
           </Card>
-          <Card tone="brand" className="flex flex-col gap-4">
+          <AgentCard className="flex flex-col gap-4">
             <p className="text-body-sm text-primary"><Icon name="lock" size={12} className="me-1 inline" />Needs your approval · route change is a high-impact action</p>
             <div className="flex flex-wrap gap-2">
               <Button variant="dark" icon="check">Approve reroute</Button>
               <Button variant="secondary" icon="view">View route</Button>
               <Button variant="ghost">Dismiss</Button>
             </div>
-          </Card>
+          </AgentCard>
         </div>
       </Block>
       <Block title="Agent card">
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <AgentCard agent={AGENTS[0]} />
+          <AgentSpecOverview agent={AGENTS[0]} />
         </div>
       </Block>
     </>
@@ -314,26 +319,26 @@ function FormsSection() {
 
 function MapSection() {
   return (
-    <Block title="Map (schematic)">
-      <p className="text-body-sm text-secondary">Schematic stand-in for the network map. The original map is a custom canvas, not reproduced here.</p>
-      <div className="relative h-72 overflow-hidden rounded-card border border-line bg-subtle">
-        <svg viewBox="0 0 600 300" className="absolute inset-0 size-full" aria-hidden="true">
-          <path d="M40 220 C 160 160, 240 200, 320 140 S 480 90, 560 120" fill="none" stroke="#c9c9c4" strokeWidth="2" />
-          <path d="M120 40 C 200 120, 260 60, 300 260" fill="none" stroke="#d6d6d2" strokeWidth="2" />
-          <path d="M140 260 L 420 40" fill="none" stroke="#6c3bff" strokeWidth="2" strokeDasharray="6 5" />
-          {[[90, 210, 'Oakland DC'], [330, 140, 'Stockton'], [470, 90, 'Sacramento'], [200, 110, 'Richmond']].map(([x, y, l]) => (
-            <g key={l as string} transform={`translate(${x},${y})`}>
-              <circle r="7" fill="#111113" />
-              <text x="10" y="4" fontSize="12" fill="#55565c">{l as string}</text>
-            </g>
-          ))}
-        </svg>
-        <div className="absolute start-3 top-3 rounded-md bg-surface px-3 py-2 text-caption shadow-drop-sm">
-          <div className="flex items-center gap-2"><span className="size-2 rounded-full bg-ff-success-500" />On time</div>
-          <div className="flex items-center gap-2"><span className="size-2 rounded-full bg-ff-danger-500" />Delayed</div>
-          <div className="flex items-center gap-2"><span className="size-2 rounded-full bg-ff-brand-500" />AI proposed</div>
-        </div>
-      </div>
+    <Block title="Map">
+      <p className="text-body-sm text-secondary">The one network map. Same component as the operations, network and overview screens.</p>
+      <NetworkMap
+        label="Network map"
+        height="h-72"
+        routes={[{ d: 'M40 220 C 160 160, 240 200, 320 140 S 480 90, 560 120', tone: 'plan' }, { d: 'M140 260 L 420 40', tone: 'ai' }]}
+        pins={[
+          { id: 'w', x: 90, y: 210, kind: 'warehouse', label: 'Oakland DC' },
+          { id: 's1', x: 330, y: 140, kind: 'stop', tone: 'ontime', num: 1 },
+          { id: 'a', x: 470, y: 90, kind: 'alert', label: 'Sacramento' },
+          { id: 'v', x: 200, y: 110, kind: 'vehicle', tone: 'ai' },
+        ]}
+        legend={
+          <>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-ff-success-500" />On time</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-ff-danger-500" />Delayed</span>
+            <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-ff-brand-500" />AI proposed</span>
+          </>
+        }
+      />
     </Block>
   )
 }
@@ -360,7 +365,7 @@ function OpsSection() {
       </Block>
       <Block title="Load plan">
         <Card tone="surface" className="max-w-xl">
-          <CardHeader title="53′ reefer TR-5531" description="14 of 26 pallets · 8,420 lb" action={<StatusChip tone="warning">At Risk</StatusChip>} />
+          <CardHeader title="53′ reefer TR-5531" description="14 of 26 pallets · 8,420 lb" action={<StatusBadge status="atRisk">At Risk</StatusBadge>} />
           <div className="flex items-center gap-2"><Avatar name="Marcus Johnson" size={28} /><span className="text-body-sm text-primary">Marcus Johnson · V-204</span></div>
         </Card>
       </Block>

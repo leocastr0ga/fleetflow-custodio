@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PageHeader } from '../../components/shell/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
+import { Bar } from '../../components/ui/Bar'
+import { KpiStrip } from '../../components/ui/Stats'
+import { SegmentedControl } from '../../components/ui/Controls'
 import { Icon } from '../../components/icons/Icon'
-import { Segmented } from '../../components/intelligence/Segmented'
-import { AnalystPanel } from '../../components/intelligence/AnalystPanel'
-import { ScheduleReportDialog } from '../../components/intelligence/Modals'
+import { AnalystConversation } from '../../components/intelligence/AnalystConversation'
+import { ScheduleReportFlow } from '../../components/intelligence/Modals'
 import { BarChart, ChartLegendDot, Donut, LineChart } from '../../components/intelligence/Charts'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import {
@@ -25,10 +28,10 @@ export function AnalyticsPage() {
 
   const actions = (
     <>
-      <Segmented
+      <SegmentedControl
         label={t('intelligence.analytics.range')}
         value={range}
-        onChange={setRange}
+        onValueChange={setRange}
         options={[{ value: '7d', label: t('intelligence.analytics.days7') }, { value: '30d', label: t('intelligence.analytics.days30') }, { value: 'quarter', label: t('intelligence.analytics.quarter') }]}
       />
       <Button variant="secondary" icon="download">{t('intelligence.analytics.exportReport')}</Button>
@@ -40,29 +43,26 @@ export function AnalyticsPage() {
     <>
       <PageHeader breadcrumb={t('intelligence.analytics.crumb')} title={t('nav.analytics')} actions={actions} />
 
-      <section aria-label={t('intelligence.analytics.kpis')} className="mb-6 grid grid-cols-2 gap-x-6 gap-y-5 md:grid-cols-3 xl:grid-cols-6">
-        {KPIS.map((k) => (
-          <div key={k.key} className="min-w-0 border-line xl:border-s xl:ps-6 first:xl:border-s-0 first:xl:ps-0">
-            <div className="text-overline uppercase text-tertiary">{t(`intelligence.analytics.kpi.${k.key}`)}</div>
-            <div className="mt-2 flex flex-wrap items-center gap-2">
-              <span className="text-metric-lg tabular text-primary">{k.value}</span>
-              <span className={cn('rounded-full px-2 py-0.5 text-caption font-medium tabular', k.tone === 'good' ? 'bg-ff-lime-400 text-ff-black' : 'bg-ff-danger-50 text-ff-danger-700')}>{k.delta}</span>
-            </div>
-            <div className="text-caption text-secondary">{t(`intelligence.analytics.kpiSub.${k.key}`)}</div>
-          </div>
-        ))}
-      </section>
+      <KpiStrip
+        label={t('intelligence.analytics.kpis')}
+        items={KPIS.map((k) => ({
+          label: t(`intelligence.analytics.kpi.${k.key}`),
+          value: k.value,
+          delta: k.delta,
+          deltaTone: k.tone === 'good' ? 'lime' : 'down',
+          sub: t(`intelligence.analytics.kpiSub.${k.key}`),
+        }))}
+      />
 
       <div className="grid items-start gap-4 lg:grid-cols-3">
-        <section className="flex min-w-0 flex-col rounded-card bg-subtle p-5">
-          <div className="flex items-start justify-between gap-3">
-            <div>
-              <h2 className="text-h2 text-primary">{t('intelligence.analytics.onTime')}</h2>
-              <p className="mt-0.5 text-body-sm text-secondary">{t('intelligence.analytics.onTimeHint')}</p>
-            </div>
-            <span className="flex items-center gap-2 text-caption text-secondary"><span className="h-0.5 w-5 bg-ff-black" />{t('intelligence.analytics.thisPeriod')}</span>
-          </div>
-          <div className="mt-4">
+        <Card
+          tone="subtle"
+          className="flex min-w-0 flex-col"
+          title={t('intelligence.analytics.onTime')}
+          description={t('intelligence.analytics.onTimeHint')}
+          action={<span className="flex items-center gap-2 text-caption text-secondary"><span className="h-0.5 w-5 bg-ff-black" />{t('intelligence.analytics.thisPeriod')}</span>}
+        >
+          <div>
             <LineChart
               values={ON_TIME_SERIES}
               labels={ON_TIME_LABELS}
@@ -82,12 +82,10 @@ export function AnalyticsPage() {
               )}
             />
           </div>
-        </section>
+        </Card>
 
-        <section className="flex min-w-0 flex-col rounded-card bg-subtle p-5">
-          <h2 className="text-h2 text-primary">{t('intelligence.analytics.revenue')}</h2>
-          <p className="mt-0.5 text-body-sm text-secondary">{t('intelligence.analytics.revenueHint')}</p>
-          <ul className="mt-5 flex flex-col gap-4">
+        <Card tone="subtle" className="flex min-w-0 flex-col" title={t('intelligence.analytics.revenue')} description={t('intelligence.analytics.revenueHint')}>
+          <ul className="flex flex-col gap-4">
             {REVENUE_BY_CUSTOMER.map((c, i) => (
               <li key={c.name} className={cn('rounded-md p-2', i === 0 && 'bg-muted')}>
                 <div className="flex items-center gap-2.5">
@@ -96,18 +94,16 @@ export function AnalyticsPage() {
                   <span className="tabular text-body-md font-medium text-primary">{c.amount}</span>
                   <span className="tabular text-caption text-tertiary">{c.share}</span>
                 </div>
-                <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-ff-black" style={{ width: `${c.pct}%` }} /></div>
+                <Bar value={c.pct} tone="ink" className="mt-2" />
               </li>
             ))}
           </ul>
-        </section>
+        </Card>
 
-        <AnalystPanel className="lg:row-span-2" />
+        <AnalystConversation className="lg:row-span-2" />
 
-        <section className="flex min-w-0 flex-col rounded-card bg-subtle p-5">
-          <h2 className="text-h2 text-primary">{t('intelligence.analytics.volume')}</h2>
-          <p className="mt-0.5 text-body-sm text-secondary">{t('intelligence.analytics.volumeHint')}</p>
-          <div className="relative mt-4">
+        <Card tone="subtle" className="flex min-w-0 flex-col" title={t('intelligence.analytics.volume')} description={t('intelligence.analytics.volumeHint')}>
+          <div className="relative">
             <BarChart
               data={SHIPMENT_VOLUME.map((d) => ({ label: d.day, total: d.total, delayed: d.delayed }))}
               ticks={[{ value: 0, text: '0' }, { value: 700, text: '700' }, { value: 1100, text: '1.1k' }, { value: 1400, text: '1.4k' }]}
@@ -120,12 +116,10 @@ export function AnalyticsPage() {
               <div className="flex justify-between gap-4"><span>{t('intelligence.analytics.delayed')}</span><span className="tabular">37 · 2.9%</span></div>
             </div>
           </div>
-        </section>
+        </Card>
 
-        <section className="flex min-w-0 flex-col rounded-card bg-subtle p-5">
-          <h2 className="text-h2 text-primary">{t('intelligence.analytics.exceptionMix')}</h2>
-          <p className="mt-0.5 text-body-sm text-secondary">{t('intelligence.analytics.exceptionHint')}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-6">
+        <Card tone="subtle" className="flex min-w-0 flex-col" title={t('intelligence.analytics.exceptionMix')} description={t('intelligence.analytics.exceptionHint')}>
+          <div className="flex flex-wrap items-center gap-6">
             <Donut segments={EXCEPTION_MIX.map((s) => ({ count: s.count, color: s.color }))} size={150} stroke={20}>
               <span className="text-metric-md tabular text-primary">{Math.round((EXCEPTION_MIX[0].count / exceptionTotal) * 100)}%</span>
               <span className="text-caption text-secondary">{t('intelligence.analytics.trafficShare')}</span>
@@ -140,10 +134,10 @@ export function AnalyticsPage() {
               ))}
             </ul>
           </div>
-        </section>
+        </Card>
       </div>
 
-      <ScheduleReportDialog open={modal.isOpen('schedule-report')} onClose={modal.close} />
+      <ScheduleReportFlow open={modal.isOpen('schedule-report')} onClose={modal.close} />
     </>
   )
 }

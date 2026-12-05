@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next'
-import { PageHeader } from '../../components/shell/PageHeader'
-import { Button } from '../../components/ui/Button'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Button, IconButton } from '../../components/ui/Button'
 import { Card } from '../../components/ui/Card'
-import { Table, type Column } from '../../components/ui/Table'
-import { Badge } from '../../components/ui/Badge'
+import { DataTable, type Column } from '../../components/ui/DataTable'
+import { StatusBadge } from '../../components/ui/Badge'
 import { Avatar } from '../../components/ui/Avatar'
 import { Icon } from '../../components/icons/Icon'
-import { AiOrb } from '../../components/intelligence/AgentTag'
-import { RequestDocumentsDialog, UploadDocumentsDialog } from '../../components/intelligence/Modals'
+import { AgentCard, AiOrb } from '../../components/ui/AgentCard'
+import { RequestDocumentsFlow, UploadDocumentsFlow } from '../../components/intelligence/Modals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { useScreenState } from '../../hooks/useScreenState'
 import { DOCUMENTS, DOCUMENT_FOLDERS } from '../../data/intelligence'
@@ -24,11 +24,6 @@ export function DocumentsPage() {
 
   const actions = (
     <>
-      <label className="relative hidden xl:block">
-        <span className="sr-only">{t('intelligence.documents.search')}</span>
-        <Icon name="search" size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-tertiary" />
-        <input type="search" placeholder={t('intelligence.documents.searchPlaceholder')} className="focus-ring h-10 w-72 rounded-full bg-surface ps-10 pe-12 text-body-md text-primary placeholder:text-tertiary" />
-      </label>
       <Button variant="secondary" icon="send" onClick={() => modal.open('request')}>{t('intelligence.documents.requestFromDriver')}</Button>
       <Button variant="primary" icon="plus" onClick={() => modal.open('upload')}>{t('intelligence.documents.upload')}</Button>
     </>
@@ -71,9 +66,9 @@ export function DocumentsPage() {
       key: 'status',
       header: t('intelligence.documents.status'),
       cell: (d) =>
-        d.status === 'verified' ? <Badge tone="success" icon="checkCircle">{t('intelligence.documents.verified')}</Badge>
-        : d.status === 'missing' ? <Badge tone="danger" icon="close">{t('intelligence.documents.missing')}</Badge>
-        : <Badge tone="warning" icon="warningCircle">{t('intelligence.documents.needsReview')}</Badge>,
+        d.status === 'verified' ? <StatusBadge status="docVerified">{t('intelligence.documents.verified')}</StatusBadge>
+        : d.status === 'missing' ? <StatusBadge status="docMissing">{t('intelligence.documents.missing')}</StatusBadge>
+        : <StatusBadge status="docReview">{t('intelligence.documents.needsReview')}</StatusBadge>,
     },
     {
       key: 'actions',
@@ -81,8 +76,8 @@ export function DocumentsPage() {
       align: 'end',
       cell: (d) => (
         <span className="inline-flex items-center gap-1">
-          <button type="button" aria-label={t('common.view')} disabled={d.status === 'missing'} className="focus-ring inline-flex size-8 items-center justify-center rounded-full text-secondary hover:bg-muted disabled:opacity-40"><Icon name="download" size={16} /></button>
-          <button type="button" aria-label={t('intelligence.documents.moreActions')} className="focus-ring inline-flex size-8 items-center justify-center rounded-full text-secondary hover:bg-muted"><Icon name="moreVertical" size={16} /></button>
+          <IconButton icon="download" label={t('common.view')} disabled={d.status === 'missing'} className="size-8 border-0 bg-transparent" />
+          <IconButton icon="moreVertical" label={t('intelligence.documents.moreActions')} className="size-8 border-0 bg-transparent" />
         </span>
       ),
     },
@@ -90,10 +85,10 @@ export function DocumentsPage() {
 
   return (
     <>
-      <PageHeader breadcrumb={t('intelligence.documents.crumb')} title={t('nav.documents')} actions={actions} />
+      <PageHeader breadcrumb={t('intelligence.documents.crumb')} title={t('nav.documents')} search={{ placeholder: t('intelligence.documents.searchPlaceholder') }} actions={actions} />
 
       {state === 'empty' ? (
-        <Card tone="surface" padded={false} className="flex min-h-[560px] flex-col items-center justify-center gap-4 px-6 py-16 text-center">
+        <Card tone="surface" padded={false} className="flex min-h-140 flex-col items-center justify-center gap-4 px-6 py-16 text-center">
           <span className="inline-flex size-16 items-center justify-center rounded-card bg-ff-ai-50 text-ff-brand-500"><Icon name="file" size={28} /></span>
           <h2 className="mt-2 text-h1 text-primary">{t('intelligence.documents.emptyTitle')}</h2>
           <p className="max-w-md text-body-md text-secondary">{t('intelligence.documents.emptyBody')}</p>
@@ -120,20 +115,20 @@ export function DocumentsPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-card bg-ff-ai-50 p-4">
-            <AiOrb className="size-5" />
+          <AgentCard className="mt-4 flex flex-wrap items-center gap-3 p-4">
+            <AiOrb size={20} />
             <p className="min-w-0 flex-1 text-body-md text-primary">{t('intelligence.documents.agentNote')}</p>
             <Button variant="dark" size="sm">{t('intelligence.documents.review', { count: 4 })}</Button>
-          </div>
+          </AgentCard>
 
-          <div className="mt-4 overflow-hidden rounded-card border border-line bg-surface">
-            <Table columns={columns} rows={DOCUMENTS} rowKey={(d) => `${d.file}-${d.shipment}`} caption={t('nav.documents')} />
-          </div>
+          <Card tone="surface" padded={false} className="mt-4 overflow-hidden">
+            <DataTable columns={columns} rows={DOCUMENTS} rowKey={(d) => `${d.file}-${d.shipment}`} caption={t('nav.documents')} />
+          </Card>
         </>
       )}
 
-      <UploadDocumentsDialog open={modal.isOpen('upload')} onClose={modal.close} />
-      <RequestDocumentsDialog open={modal.isOpen('request')} onClose={modal.close} />
+      <UploadDocumentsFlow open={modal.isOpen('upload')} onClose={modal.close} />
+      <RequestDocumentsFlow open={modal.isOpen('request')} onClose={modal.close} />
     </>
   )
 }

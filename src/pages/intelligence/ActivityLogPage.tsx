@@ -1,15 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PageHeader } from '../../components/shell/PageHeader'
-import { Button } from '../../components/ui/Button'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Button, IconButton } from '../../components/ui/Button'
+import { Card } from '../../components/ui/Card'
 import { Select } from '../../components/ui/Select'
-import { Table, type Column } from '../../components/ui/Table'
+import { DataTable, type Column } from '../../components/ui/DataTable'
 import { Badge, type Tone } from '../../components/ui/Badge'
 import { Avatar } from '../../components/ui/Avatar'
-import { Icon } from '../../components/icons/Icon'
-import { AgentTag } from '../../components/intelligence/AgentTag'
+import { AgentTag } from '../../components/ui/AgentCard'
 import { ACTIVITY_ROWS } from '../../data/intelligence'
-import { cn } from '../../lib/cn'
 
 type Row = (typeof ACTIVITY_ROWS)[number]
 
@@ -21,7 +20,7 @@ export function ActivityLogPage() {
 
   const columns: Column<Row>[] = [
     { key: 'time', header: t('intelligence.activity.time'), width: '110px', cell: (r) => <span className="tabular text-secondary">{r.time}</span> },
-    { key: 'agent', header: t('intelligence.activity.agent'), cell: (r) => <AgentTag name={r.agentName} className="h-6" /> },
+    { key: 'agent', header: t('intelligence.activity.agent'), cell: (r) => <AgentTag>{r.agentName}</AgentTag> },
     {
       key: 'action',
       header: t('intelligence.activity.action'),
@@ -60,16 +59,8 @@ export function ActivityLogPage() {
         breadcrumb={t('intelligence.activity.crumb')}
         back={{ to: '/agents', label: t('intelligence.activity.back') }}
         title={t('intelligence.activity.title')}
-        actions={
-          <>
-            <label className="relative hidden lg:block">
-              <span className="sr-only">{t('intelligence.activity.search')}</span>
-              <Icon name="search" size={16} className="pointer-events-none absolute start-4 top-1/2 -translate-y-1/2 text-tertiary" />
-              <input type="search" placeholder={t('intelligence.activity.searchPlaceholder')} className="focus-ring h-10 w-72 rounded-full border border-line bg-surface ps-10 pe-4 text-body-md text-primary placeholder:text-tertiary" />
-            </label>
-            <Button variant="secondary" icon="download">{t('intelligence.activity.exportCsv')}</Button>
-          </>
-        }
+        search={{ placeholder: t('intelligence.activity.searchPlaceholder') }}
+        actions={<Button variant="secondary" icon="download">{t('intelligence.activity.exportCsv')}</Button>}
       />
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -88,25 +79,26 @@ export function ActivityLogPage() {
         </dl>
       </div>
 
-      <div className="overflow-hidden rounded-card border border-line bg-surface">
-        <Table columns={columns} rows={ACTIVITY_ROWS} rowKey={(r) => `${r.time}-${r.action}-${r.id}`} caption={t('intelligence.activity.table')} />
+      <Card tone="surface" padded={false} className="overflow-hidden">
+        <DataTable columns={columns} rows={ACTIVITY_ROWS} rowKey={(r) => `${r.time}-${r.action}-${r.id}`} caption={t('intelligence.activity.table')} />
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line bg-subtle px-4 py-3 text-body-sm">
           <span className="text-secondary">{t('intelligence.activity.showing', { from: 1, to: 25, total: '1,912' })}</span>
           <nav aria-label={t('common.pagination')} className="flex items-center gap-1">
-            <button type="button" aria-label={t('common.previous')} disabled className="focus-ring inline-flex size-8 items-center justify-center rounded-full text-tertiary disabled:opacity-50"><Icon name="chevronLeft" size={14} /></button>
-            {[1, 2, 3].map((n) => (
-              <button key={n} type="button" aria-current={page === n ? 'page' : undefined} onClick={() => setPage(n)} className={cn('focus-ring tabular inline-flex size-8 items-center justify-center rounded-full', page === n ? 'bg-inverse text-inverse-text' : 'text-secondary hover:bg-muted')}>{n}</button>
+            <IconButton icon="chevronLeft" label={t('common.previous')} disabled className="size-8 border-0 bg-transparent" />
+            {[1, 2, 3, 77].map((n) => (
+              <span key={n} className="contents">
+                {n === 77 && <span className="px-1 text-tertiary">…</span>}
+                <Button size="sm" variant={page === n ? 'dark' : 'ghost'} aria-current={page === n ? 'page' : undefined} onClick={() => setPage(n)} className="tabular size-8 px-0">{n}</Button>
+              </span>
             ))}
-            <span className="px-1 text-tertiary">…</span>
-            <button type="button" onClick={() => setPage(77)} className={cn('focus-ring tabular inline-flex size-8 items-center justify-center rounded-full', page === 77 ? 'bg-inverse text-inverse-text' : 'text-secondary hover:bg-muted')}>77</button>
-            <button type="button" aria-label={t('common.next')} className="focus-ring inline-flex size-8 items-center justify-center rounded-full text-secondary hover:bg-muted"><Icon name="chevronRight" size={14} /></button>
+            <IconButton icon="chevronRight" label={t('common.next')} className="size-8 border-0 bg-transparent" />
           </nav>
           <div className="flex items-center gap-2 text-secondary">
             <span>{t('intelligence.activity.rows')}</span>
             <Select value={rows} onValueChange={setRows} label={t('intelligence.activity.rows')} options={[{ value: '25', label: '25' }, { value: '50', label: '50' }]} className="h-8 min-w-20" />
           </div>
         </div>
-      </div>
+      </Card>
     </>
   )
 }

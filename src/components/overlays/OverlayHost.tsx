@@ -1,11 +1,17 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router'
-import * as RadixDialog from '@radix-ui/react-dialog'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { Icon } from '../icons/Icon'
 import { Button, IconButton } from '../ui/Button'
-import { AiOrb, Initials, Chip, Segmented } from '../operations/primitives'
+import { Modal } from '../ui/Modal'
+import { AiOrb } from '../ui/AgentCard'
+import { Avatar } from '../ui/Avatar'
+import { StatusBadge } from '../ui/Badge'
+import { Card } from '../ui/Card'
+import { SegmentedControl, Toggle } from '../ui/Controls'
+import { PressableRow } from '../ui/PressableRow'
+import { TextField } from '../ui/TextField'
 import { UserAvatar } from '../shell/brand'
 import { cn } from '../../lib/cn'
 import { setLanguage } from '../../i18n'
@@ -13,9 +19,7 @@ import { useScreenState } from '../../hooks/useScreenState'
 
 /**
  * Global overlays, opened by ?overlay=<name> (search, notifications, assistant, profile) and by
- * their header/rail triggers. Each panel reproduces the original's placement: search is a centred
- * dialog near the top, notifications and assistant are right-hand sheets, the account menu is a
- * floating card beside the rail.
+ * their header/rail triggers. Every overlay renders through the kit Modal.
  */
 export function OverlayHost() {
   const overlay = useOverlayParam('overlay')
@@ -41,46 +45,34 @@ export function OverlayHost() {
     navigate(to)
   }
 
+  const { t } = useTranslation()
+  const onOpenChange = (o: boolean) => {
+    if (!o) close()
+  }
+
   return (
     <>
-      <Shell open={current === 'search'} onClose={close} variant="top" label="Search FleetFlow">
-        <SearchPanel onNavigate={go} />
-      </Shell>
-      <Shell open={current === 'notifications'} onClose={close} variant="sheet" label="Notifications">
-        <NotificationsPanel onClose={close} />
-      </Shell>
-      <Shell open={current === 'assistant'} onClose={close} variant="sheet wide" label="FleetFlow AI">
-        <AssistantPanel onClose={close} />
-      </Shell>
-      <Shell open={current === 'profile'} onClose={close} variant="menu" label="Account" dim={false}>
-        <AccountPanel onClose={close} />
-      </Shell>
+      <Modal open={current === 'search'} onOpenChange={onOpenChange} size="lg" title={t('overlay.searchLabel', 'Search FleetFlow')} footer={<SearchKeys />}>
+        <SearchFlow onNavigate={go} />
+      </Modal>
+      <Modal open={current === 'notifications'} onOpenChange={onOpenChange} placement="end" title="Notifications" description="12 unread · 3 need your approval">
+        <NotificationsFlow />
+      </Modal>
+      <Modal
+        open={current === 'assistant'}
+        onOpenChange={onOpenChange}
+        placement="end"
+        label="FleetFlow AI"
+        title={<span className="flex items-center gap-3"><AiOrb size={40} />FleetFlow AI</span>}
+        description="6 agents · sees what you see"
+        footer={<AssistantComposer />}
+      >
+        <AssistantFlow />
+      </Modal>
+      <Modal open={current === 'profile'} onOpenChange={onOpenChange} placement="top-end" title="Account">
+        <AccountFlow onClose={close} />
+      </Modal>
     </>
-  )
-}
-
-type Variant = 'top' | 'sheet' | 'sheet wide' | 'menu'
-
-function Shell({ open, onClose, variant, label, children, dim = true }: { open: boolean; onClose: () => void; variant: Variant; label: string; children: ReactNode; dim?: boolean }) {
-  const place: Record<Variant, string> = {
-    top: 'start-1/2 top-[7vh] w-[min(40rem,calc(100%-2rem))] -translate-x-1/2 rtl:translate-x-1/2',
-    sheet: 'end-2 top-2 bottom-2 w-[min(26.25rem,calc(100%-1rem))] rounded-panel',
-    'sheet wide': 'end-2 top-2 bottom-2 w-[min(30rem,calc(100%-1rem))] rounded-panel',
-    menu: 'start-[4.5rem] bottom-4 w-[18.875rem] rounded-card',
-  }
-  return (
-    <RadixDialog.Root open={open} onOpenChange={(o) => !o && onClose()}>
-      <RadixDialog.Portal>
-        {dim && <RadixDialog.Overlay className="fixed inset-0 z-40 bg-black/25 animate-fade-in" />}
-        <RadixDialog.Content
-          aria-describedby={undefined}
-          className={cn('fixed z-50 flex max-h-[calc(100dvh-1rem)] flex-col overflow-hidden bg-surface shadow-drop-lg outline-none', variant !== 'menu' && 'animate-scale-in', place[variant])}
-        >
-          <RadixDialog.Title className="sr-only">{label}</RadixDialog.Title>
-          {children}
-        </RadixDialog.Content>
-      </RadixDialog.Portal>
-    </RadixDialog.Root>
   )
 }
 
@@ -89,9 +81,9 @@ function Shell({ open, onClose, variant, label, children, dim = true }: { open: 
 type Hit = { id: string; group: 'shipment' | 'route' | 'document'; title: string; meta: string; to: string; badge?: ReactNode; icon?: 'package' | 'users' | 'route' | 'alert' | 'file'; avatar?: string }
 
 const HITS: Hit[] = [
-  { id: 'sf', group: 'shipment', title: 'SF-48291 · Oakland to Sacramento', meta: '14 pallets · ETA 3:49 PM · window 3:00 to 3:30 PM', to: '/shipments/SF-48291', icon: 'package', badge: <Chip tone="warning" icon="alert">At Risk</Chip> },
+  { id: 'sf', group: 'shipment', title: 'SF-48291 · Oakland to Sacramento', meta: '14 pallets · ETA 3:49 PM · window 3:00 to 3:30 PM', to: '/shipments/SF-48291', icon: 'package', badge: <StatusBadge status="atRisk">At Risk</StatusBadge> },
   { id: 'acme', group: 'shipment', title: 'Acme Retail', meta: 'Customer · 12 active shipments · Sarah Mitchell', to: '/customers/acme-retail', icon: 'package' },
-  { id: 'marcus', group: 'shipment', title: 'Marcus Johnson', meta: 'Driver · DRV-2081 · V-204 Sleeper tractor · driving', to: '/drivers/marcus-johnson', avatar: 'Marcus Johnson', badge: <Chip tone="brand">Driving</Chip> },
+  { id: 'marcus', group: 'shipment', title: 'Marcus Johnson', meta: 'Driver · DRV-2081 · V-204 Sleeper tractor · driving', to: '/drivers/marcus-johnson', avatar: 'Marcus Johnson', badge: <StatusBadge status="driving">Driving</StatusBadge> },
   { id: 'r1042', group: 'route', title: 'I-80 E · Oakland DC to Acme Sacramento', meta: 'Route · 81 mi · I-680 detour proposed, saves 31 min', to: '/routes/R-1042', icon: 'route' },
   { id: 'ex', group: 'route', title: 'EX-2291 · Delivery likely to miss window', meta: 'Exception · Critical · owner James Whitaker', to: '/exceptions/EX-2291', icon: 'alert' },
   { id: 'bol', group: 'document', title: 'BOL_SF-48291_Acme.pdf', meta: 'Bill of lading · verified 9:16 AM · 2 more documents', to: '/documents', icon: 'file' },
@@ -107,7 +99,7 @@ const FILTERS = [
   { key: 'document', label: 'Documents', count: 3 },
 ] as const
 
-function SearchPanel({ onNavigate }: { onNavigate: (to: string) => void }) {
+function SearchFlow({ onNavigate }: { onNavigate: (to: string) => void }) {
   const { t } = useTranslation()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<string>('all')
@@ -122,56 +114,47 @@ function SearchPanel({ onNavigate }: { onNavigate: (to: string) => void }) {
 
   return (
     <div className="flex min-h-0 flex-col">
-      <div className="flex items-center gap-3 px-5 pt-4">
-        <Icon name="search" size={18} className="text-secondary" />
-        <input
+      <div className="flex items-center gap-3">
+        <TextField
           autoFocus
+          type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('header.search')}
           aria-label={t('overlay.searchLabel', 'Search FleetFlow')}
-          className="min-w-0 flex-1 bg-transparent py-2 text-body-lg text-primary outline-none placeholder:text-tertiary"
+          className="min-w-0 flex-1"
         />
         <kbd className="rounded-md border border-line px-2 py-1 text-caption text-tertiary">Esc</kbd>
       </div>
-      <div role="radiogroup" aria-label="Filter results" className="flex flex-wrap gap-2 px-5 pb-3 pt-3">
-        {FILTERS.map((f) => (
-          <button
-            key={f.key}
-            type="button"
-            role="radio"
-            aria-checked={filter === f.key}
-            onClick={() => setFilter(f.key)}
-            className={cn('focus-ring inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-body-sm', filter === f.key ? 'border-inverse bg-inverse text-inverse-text' : 'border-line bg-surface text-secondary hover:bg-subtle')}
-          >
-            {filter === f.key && <Icon name="check" size={12} weight="bold" />}
-            {f.label}
-            <span className={cn('rounded-full px-1.5 text-caption tabular', filter === f.key ? 'bg-white/20' : 'bg-muted text-tertiary')}>{f.key === 'all' ? 8 : f.count}</span>
-          </button>
-        ))}
-      </div>
-      <button type="button" onClick={() => undefined} className="focus-ring mx-4 mb-3 flex items-center gap-3 rounded-card bg-ff-ai-50 px-4 py-3 text-start">
+      <SegmentedControl
+        label="Filter results"
+        value={filter}
+        onValueChange={setFilter}
+        className="mt-3"
+        options={FILTERS.map((f) => ({ value: f.key, label: f.label, count: f.key === 'all' ? 8 : f.count }))}
+      />
+      <PressableRow onClick={() => undefined} className="my-3 rounded-card bg-ff-ai-50 px-4 py-3 hover:bg-ff-ai-50">
         <AiOrb size={28} />
         <span className="min-w-0 flex-1">
           <span className="block text-caption font-medium text-ff-brand-600">Ask the Operations Analyst</span>
           <span className="block text-body-md text-primary">Why is SF-48291 running 47 minutes behind plan?</span>
         </span>
         <kbd className="rounded-md border border-line bg-surface px-2 py-0.5 text-caption text-tertiary">Tab</kbd>
-      </button>
-      <div className="min-h-0 flex-1 overflow-y-auto pb-2">
+      </PressableRow>
+      <div className="pb-2">
         {hits.length === 0 && <p className="px-5 py-8 text-center text-body-md text-secondary">{query ? `No results for “${query}”.` : 'No results.'}</p>}
         {groups.map((g) => {
           const rows = hits.filter((h) => h.group === g.key)
           if (rows.length === 0) return null
           return (
-            <section key={g.key} className="px-2">
+            <section key={g.key}>
               <div className="px-3 pb-1 pt-2 text-overline uppercase text-tertiary">{g.label}</div>
               <ul>
                 {rows.map((h) => (
                   <li key={h.id}>
-                    <button type="button" onClick={() => onNavigate(h.to)} className="focus-ring flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-start hover:bg-subtle">
+                    <PressableRow onClick={() => onNavigate(h.to)} className="px-3 py-2.5">
                       {h.avatar ? (
-                        <Initials name={h.avatar} size={32} />
+                        <Avatar name={h.avatar} size={32} />
                       ) : (
                         <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md bg-muted text-primary">
                           <Icon name={h.icon ?? 'package'} size={16} />
@@ -182,7 +165,7 @@ function SearchPanel({ onNavigate }: { onNavigate: (to: string) => void }) {
                         <span className="block truncate text-caption text-secondary">{h.meta}</span>
                       </span>
                       {h.badge}
-                    </button>
+                    </PressableRow>
                   </li>
                 ))}
               </ul>
@@ -190,12 +173,17 @@ function SearchPanel({ onNavigate }: { onNavigate: (to: string) => void }) {
           )
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line bg-subtle px-5 py-3 text-caption text-secondary">
-        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">↑↓</kbd>Navigate</span>
-        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">Enter</kbd>Open</span>
-        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">⌘ K</kbd>Search anywhere</span>
-        <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">Tab</kbd>Ask AI</span>
-      </div>
+    </div>
+  )
+}
+
+function SearchKeys() {
+  return (
+    <div className="flex w-full flex-wrap items-center gap-x-5 gap-y-2 text-caption text-secondary">
+      <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">↑↓</kbd>Navigate</span>
+      <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">Enter</kbd>Open</span>
+      <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">⌘ K</kbd>Search anywhere</span>
+      <span className="inline-flex items-center gap-1.5"><kbd className="rounded border border-line bg-surface px-1.5">Tab</kbd>Ask AI</span>
     </div>
   )
 }
@@ -212,7 +200,7 @@ const NOTES: Note[] = [
   { id: 'n5', who: 'dispatch', from: 'Dispatch', time: '10:12', body: 'Driver Emily Rodriguez checked in at Stockton Cross-dock.', group: 'earlier', kind: 'system' },
 ]
 
-function NotificationsPanel({ onClose }: { onClose: () => void }) {
+function NotificationsFlow() {
   const [filter, setFilter] = useState<'all' | 'approvals' | 'mentions' | 'system'>('all')
   const forcedEmpty = useScreenState() === 'empty'
   const visible = forcedEmpty ? [] : NOTES.filter((n) => filter === 'all' || n.kind === filter)
@@ -226,22 +214,11 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
     )
   return (
     <>
-      <div className="flex items-start justify-between gap-3 px-6 pb-2 pt-6">
-        <div className="min-w-0">
-          <h2 className="text-h2 text-primary">Notifications</h2>
-          <p className="mt-1 text-caption text-secondary">12 unread · 3 need your approval</p>
-        </div>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" size="sm" className="text-ff-brand-600">Mark all read</Button>
-          <IconButton icon="settings" label="Notification settings" />
-          <IconButton icon="close" label="Close notifications" onClick={onClose} />
-        </div>
-      </div>
-      <div className="px-6 pb-3 pt-2">
-        <Segmented
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+        <SegmentedControl
           label="Show"
           value={filter}
-          onChange={setFilter}
+          onValueChange={setFilter}
           options={[
             { value: 'all', label: 'All' },
             { value: 'approvals', label: 'Approvals · 3' },
@@ -249,21 +226,25 @@ function NotificationsPanel({ onClose }: { onClose: () => void }) {
             { value: 'system', label: 'System' },
           ]}
         />
+        <div className="flex items-center gap-1">
+          <Button variant="ghost" size="sm" className="text-ff-brand-600">Mark all read</Button>
+          <IconButton icon="settings" label="Notification settings" />
+        </div>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+      <div className="pb-3">
         {visible.length === 0 && <p className="py-16 text-center text-body-md text-secondary">{forcedEmpty ? 'All caught up. Nothing new since 11:42 AM.' : 'Nothing new since 11:42 AM'}</p>}
         {needs.length > 0 && <div className="mb-2 mt-2 text-overline uppercase text-tertiary">Needs you</div>}
-        {needs.map((n) => <NoteCard key={n.id} n={n} avatar={avatarFor(n)} />)}
+        {needs.map((n) => <NoteItem key={n.id} n={n} avatar={avatarFor(n)} />)}
         {earlier.length > 0 && <div className="mb-2 mt-5 text-overline uppercase text-tertiary">Earlier today</div>}
-        {earlier.map((n) => <NoteCard key={n.id} n={n} avatar={avatarFor(n)} />)}
+        {earlier.map((n) => <NoteItem key={n.id} n={n} avatar={avatarFor(n)} />)}
       </div>
     </>
   )
 }
 
-function NoteCard({ n, avatar }: { n: Note; avatar: ReactNode }) {
+function NoteItem({ n, avatar }: { n: Note; avatar: ReactNode }) {
   return (
-    <article className={cn('mb-2.5 flex gap-3 rounded-card p-4', n.group === 'needs' ? 'bg-ff-ai-50' : 'bg-subtle')}>
+    <Card tone={n.group === 'needs' ? 'brand' : 'subtle'} padded={false} role="article" className={cn('mb-2.5 flex gap-3 p-4', n.group === 'needs' && 'border-0')}>
       {avatar}
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
@@ -281,33 +262,24 @@ function NoteCard({ n, avatar }: { n: Note; avatar: ReactNode }) {
           </div>
         )}
       </div>
-    </article>
+    </Card>
   )
 }
 
 /* ---------- FleetFlow AI assistant ---------- */
 
-function AssistantPanel({ onClose }: { onClose: () => void }) {
+function AssistantFlow() {
   const [context, setContext] = useState<'shipments' | 'selected' | 'today'>('selected')
-  const [draft, setDraft] = useState('')
   return (
     <>
-      <div className="flex items-center gap-3 px-6 pb-3 pt-5">
-        <AiOrb size={40} />
-        <div className="min-w-0 flex-1">
-          <h2 className="text-h2 text-primary">FleetFlow AI</h2>
-          <p className="text-caption text-secondary">6 agents · sees what you see</p>
-        </div>
-        <IconButton icon="expand" label="Expand assistant" />
-        <IconButton icon="close" label="Close assistant" onClick={onClose} />
-      </div>
-      <div className="flex flex-wrap items-center gap-2 bg-subtle px-6 py-3">
+      <div className="flex flex-wrap items-center gap-2 rounded-md bg-subtle px-4 py-3">
         <span className="text-overline uppercase text-tertiary">Context</span>
-        <ContextChip active={context === 'shipments'} onClick={() => setContext('shipments')}>Shipments</ContextChip>
-        <ContextChip active={context === 'selected'} onClick={() => setContext('selected')}>3 selected</ContextChip>
-        <ContextChip active={context === 'today'} onClick={() => setContext('today')}>Today</ContextChip>
+        <ContextToggle active={context === 'shipments'} onClick={() => setContext('shipments')}>Shipments</ContextToggle>
+        <ContextToggle active={context === 'selected'} onClick={() => setContext('selected')}>3 selected</ContextToggle>
+        <ContextToggle active={context === 'today'} onClick={() => setContext('today')}>Today</ContextToggle>
+        <IconButton icon="expand" label="Expand assistant" className="ms-auto size-8" />
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+      <div className="py-5">
         <div className="flex flex-col items-end">
           <div className="max-w-[80%] rounded-2xl bg-inverse px-4 py-2.5 text-body-md text-inverse-text">What should I do about the 3 I selected?</div>
           <span className="mt-1 text-caption text-tertiary">You · 11:58 AM</span>
@@ -316,47 +288,50 @@ function AssistantPanel({ onClose }: { onClose: () => void }) {
           <AiOrb size={22} /> FleetFlow AI <span className="font-normal text-tertiary">11:58 AM</span>
         </div>
         <p className="mt-2 text-body-md text-primary">Two need a decision from you and one is waiting on a customer reply. In order of impact:</p>
-        <ProposalCard n="01" id="SF-48291" customer="Acme Retail" status={<Chip tone="warning" icon="alert">At Risk</Chip>} text="Approve the I-680 reroute. Arrives 3:18 PM, inside the 3:00 to 3:30 window, for 4.2 extra miles." />
-        <ProposalCard n="02" id="SF-49281" customer="Atlas Home Goods" status={<Chip tone="danger">Delayed</Chip>} text="Move it to Luis Hernandez. He is 18 min closer and has 7h 40m of hours left." />
+        <ProposalItem n="01" id="SF-48291" customer="Acme Retail" status={<StatusBadge status="atRisk">At Risk</StatusBadge>} text="Approve the I-680 reroute. Arrives 3:18 PM, inside the 3:00 to 3:30 window, for 4.2 extra miles." />
+        <ProposalItem n="02" id="SF-49281" customer="Atlas Home Goods" status={<StatusBadge status="delayed">Delayed</StatusBadge>} text="Move it to Luis Hernandez. He is 18 min closer and has 7h 40m of hours left." />
       </div>
-      <div className="flex flex-wrap gap-2 px-6 pb-3">
+      <div className="flex flex-wrap gap-2 pb-1">
         <Button variant="secondary" size="sm">Draft a note to Acme Retail</Button>
         <Button variant="secondary" size="sm">Show these on the map</Button>
-      </div>
-      <div className="px-6 pb-2">
-        <div className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 ps-4 pe-1.5 focus-within:ring-2 focus-within:ring-ff-brand-200">
-          <input
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            placeholder="Ask anything, or tell an agent what to do"
-            aria-label="Message FleetFlow AI"
-            className="min-w-0 flex-1 bg-transparent py-1.5 text-body-md text-primary outline-none placeholder:text-tertiary"
-          />
-          <button type="button" aria-label="Send" className="focus-ring inline-flex size-9 items-center justify-center rounded-full bg-inverse text-white">
-            <Icon name="send" size={14} />
-          </button>
-        </div>
-        <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">
-          <Icon name="lock" size={12} />
-          High impact actions always wait for your approval. Press ⌘J to open from any page.
-        </p>
       </div>
     </>
   )
 }
 
-function ContextChip({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
+function AssistantComposer() {
+  const [draft, setDraft] = useState('')
   return (
-    <button type="button" aria-pressed={active} onClick={onClick} className={cn('focus-ring inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-body-sm', active ? 'bg-inverse text-inverse-text' : 'bg-surface text-primary shadow-drop-sm hover:bg-muted')}>
-      {active && <Icon name="check" size={12} weight="bold" />}
-      {children}
-    </button>
+    <div className="w-full">
+      <div className="flex items-center gap-2">
+        <TextField
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          placeholder="Ask anything, or tell an agent what to do"
+          aria-label="Message FleetFlow AI"
+          className="min-w-0 flex-1 rounded-full ps-4"
+        />
+        <IconButton icon="send" label="Send" className="border-0 bg-inverse text-white hover:bg-inverse-2 hover:text-white" />
+      </div>
+      <p className="mt-2 flex items-center gap-1.5 text-caption text-tertiary">
+        <Icon name="lock" size={12} />
+        High impact actions always wait for your approval. Press ⌘J to open from any page.
+      </p>
+    </div>
   )
 }
 
-function ProposalCard({ n, id, customer, status, text }: { n: string; id: string; customer: string; status: ReactNode; text: string }) {
+function ContextToggle({ active, onClick, children }: { active: boolean; onClick: () => void; children: ReactNode }) {
   return (
-    <div className="mt-3 rounded-card border border-line p-4">
+    <Toggle pressed={active} onPressedChange={onClick} icon={active ? 'check' : undefined}>
+      {children}
+    </Toggle>
+  )
+}
+
+function ProposalItem({ n, id, customer, status, text }: { n: string; id: string; customer: string; status: ReactNode; text: string }) {
+  return (
+    <Card tone="surface" padded={false} className="mt-3 p-4">
       <div className="flex items-center justify-between gap-2">
         <div className="text-body-sm">
           <span className="font-medium text-ff-brand-600">{n}</span> <span className="font-medium text-primary">{id}</span> <span className="text-secondary">· {customer}</span>
@@ -369,13 +344,14 @@ function ProposalCard({ n, id, customer, status, text }: { n: string; id: string
         <Button variant="ghost" size="sm">Why?</Button>
         <span className="ms-auto text-caption text-tertiary">Route Agent · 94% confidence</span>
       </div>
-    </div>
+    </Card>
   )
 }
 
 /* ---------- Account menu ---------- */
 
-function AccountPanel({ onClose }: { onClose: () => void }) {
+function AccountFlow({ onClose }: { onClose: () => void }) {
+  const { i18n } = useTranslation()
   const [available, setAvailable] = useState(true)
   const rows: { icon: 'userCircle' | 'users' | 'bell' | 'keyboard' | 'help' | 'building'; label: string; right?: string }[] = [
     { icon: 'userCircle', label: 'My profile' },
@@ -386,7 +362,7 @@ function AccountPanel({ onClose }: { onClose: () => void }) {
     { icon: 'building', label: 'Switch workspace', right: 'Westbay' },
   ]
   return (
-    <div className="flex min-h-0 flex-col p-4">
+    <div className="flex min-h-0 flex-col pb-2">
       <div className="flex items-center gap-3 px-2 pt-1">
         <UserAvatar size={44} className="rounded-full" />
         <div className="min-w-0">
@@ -394,40 +370,41 @@ function AccountPanel({ onClose }: { onClose: () => void }) {
           <div className="text-caption text-secondary">Operations Manager · Westbay</div>
         </div>
       </div>
-      <button
-        type="button"
+      <PressableRow
         onClick={() => setAvailable((a) => !a)}
         aria-pressed={available}
-        className="focus-ring mt-3 flex h-10 items-center gap-2 rounded-md border border-ff-brand-500 px-3 text-body-sm text-primary"
+        className="mt-3 h-10 gap-2 border border-ff-brand-500 px-3 text-body-sm text-primary"
       >
         <span className="size-2 rounded-full bg-ff-success-500" />
         {available ? 'Available · approvals come to you' : 'Away · approvals go to your delegate'}
         <Icon name="chevronDown" size={12} className="ms-auto text-secondary" />
-      </button>
+      </PressableRow>
       <ul className="mt-3 border-t border-line pt-2">
         {rows.map((r) => (
           <li key={r.label}>
-            <button type="button" onClick={onClose} className="focus-ring flex h-10 w-full items-center gap-3 rounded-md px-2 text-body-sm text-primary hover:bg-subtle">
+            <PressableRow onClick={onClose} className="h-10 px-2 text-body-sm text-primary">
               <Icon name={r.icon} size={16} className="text-secondary" />
               <span className="min-w-0 flex-1 text-start">{r.label}</span>
               {r.right && <span className="text-caption text-tertiary">{r.right}</span>}
-            </button>
+            </PressableRow>
           </li>
         ))}
         <li className="flex h-10 items-center gap-3 px-2 text-body-sm text-primary">
           <Icon name="translate" size={16} className="text-secondary" />
           <span className="min-w-0 flex-1">Language</span>
-          <span className="inline-flex rounded-full bg-subtle p-0.5 text-caption">
-            <button type="button" onClick={() => setLanguage('en')} aria-pressed className="rounded-full bg-surface px-2.5 py-1 shadow-drop-sm">English</button>
-            <button type="button" onClick={() => setLanguage('ar')} className="rounded-full px-2.5 py-1 text-secondary">العربية</button>
-          </span>
+          <SegmentedControl
+            label="Language"
+            value={i18n.language === 'ar' ? 'ar' : 'en'}
+            onValueChange={(v) => setLanguage(v)}
+            options={[{ value: 'en', label: 'English' }, { value: 'ar', label: 'العربية' }]}
+          />
         </li>
       </ul>
       <div className="mt-2 border-t border-line pt-2">
-        <button type="button" onClick={onClose} className="focus-ring flex h-10 w-full items-center gap-3 rounded-md px-2 text-body-sm text-ff-danger-600 hover:bg-subtle">
+        <PressableRow onClick={onClose} className="h-10 px-2 text-body-sm text-ff-danger-600">
           <Icon name="logout" size={16} />
           Sign out
-        </button>
+        </PressableRow>
         <p className="px-2 pt-1 text-caption text-tertiary">FleetFlow AI · v4.2 · Terms · Privacy</p>
       </div>
     </div>

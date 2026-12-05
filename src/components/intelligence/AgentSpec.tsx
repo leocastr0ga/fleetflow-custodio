@@ -1,17 +1,33 @@
 import { useTranslation } from 'react-i18next'
 import { Card } from '../ui/Card'
-import { StatusChip } from '../ui/Badge'
-import { AgentTile, NeedsYou } from './AgentTag'
+import { Badge, StatusBadge } from '../ui/Badge'
+import { Icon } from '../icons/Icon'
 import type { AgentSpec } from '../../data/intelligence'
 import { cn } from '../../lib/cn'
 
-/** One agent on the AI agents overview: tile, needs-you pill, two metrics, latest action, autonomy bar. */
-export function AgentCard({ agent }: { agent: AgentSpec }) {
+/** Agent logo tile (black square with a white glyph), as on the agent cards. */
+export function AgentSpecTile({ icon, label, size = 40 }: { icon: Parameters<typeof Icon>[0]['name']; label?: string; size?: number }) {
+  return (
+    <span className="inline-flex shrink-0 items-center justify-center rounded-md bg-inverse text-inverse-text" style={{ width: size, height: size }}>
+      <Icon name={icon} size={Math.round(size * 0.45)} label={label} />
+    </span>
+  )
+}
+
+/** "Needs you" count shown on agent cards. */
+export function NeedsYou({ count }: { count: number }) {
+  const { t } = useTranslation()
+  if (count === 0) return null
+  return <Badge tone="warning" dot>{t('intelligence.agents.needsYou', { count })}</Badge>
+}
+
+/** One agent on the AI agents overview: tile, needs-you badge, two metrics, latest action, autonomy bar. */
+export function AgentSpecOverview({ agent }: { agent: AgentSpec }) {
   const { t } = useTranslation()
   return (
     <Card tone="subtle" className="flex flex-col gap-4">
       <div className="flex items-start justify-between gap-3">
-        <AgentTile icon={agent.icon} />
+        <AgentSpecTile icon={agent.icon} />
         <NeedsYou count={agent.needsYou} />
       </div>
       <div>
@@ -29,9 +45,9 @@ export function AgentCard({ agent }: { agent: AgentSpec }) {
       <div className="flex items-center gap-3 rounded-md bg-surface p-3 shadow-drop-sm">
         <span className="tabular text-caption text-tertiary">{agent.latest.time}</span>
         <span className="min-w-0 flex-1 truncate text-body-sm text-primary">{agent.latest.text}</span>
-        <StatusChip tone={agent.latest.status === 'waiting' ? 'warning' : 'success'}>
+        <StatusBadge status={agent.latest.status === 'waiting' ? 'agentWaiting' : 'agentDone'}>
           {agent.latest.status === 'waiting' ? t('intelligence.agents.waiting') : t('intelligence.agents.done')}
-        </StatusChip>
+        </StatusBadge>
       </div>
       <div className="mt-auto">
         <div className="flex items-center justify-between text-caption">

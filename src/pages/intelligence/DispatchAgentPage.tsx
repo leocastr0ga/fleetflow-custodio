@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PageHeader } from '../../components/shell/PageHeader'
+import { PageHeader } from '../../components/ui/PageHeader'
 import { Button } from '../../components/ui/Button'
 import { Card, CardHeader } from '../../components/ui/Card'
 import { Switch } from '../../components/ui/Switch'
 import { Avatar } from '../../components/ui/Avatar'
-import { StatusChip } from '../../components/ui/Badge'
+import { StatusBadge } from '../../components/ui/Badge'
+import { SegmentedControl } from '../../components/ui/Controls'
 import { Icon } from '../../components/icons/Icon'
-import { Segmented } from '../../components/intelligence/Segmented'
-import { SandboxDialog } from '../../components/intelligence/Modals'
+import { SandboxFlow } from '../../components/intelligence/Modals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import {
   AUTONOMY_LEVELS, DISPATCH_CAPABILITIES, DISPATCH_DECISIONS, DISPATCH_GUARDRAILS, type AutonomyLevel,
@@ -46,13 +46,13 @@ export function DispatchAgentPage() {
 
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="flex flex-col gap-6 rounded-card bg-inverse p-6 text-inverse-text sm:flex-row sm:items-center sm:p-8">
+          <Card tone="inverse" padded={false} className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
             <span className="inline-flex size-20 shrink-0 items-center justify-center rounded-md bg-ff-brand-500"><Icon name="send" size={36} className="text-white" /></span>
             <div className="min-w-0">
               <p className="text-overline uppercase text-inverse-muted">{t('intelligence.dispatch.meta')}</p>
               <p className="mt-2 text-statement text-inverse-text md:text-h1">{t('intelligence.dispatch.purpose')}</p>
             </div>
-          </section>
+          </Card>
 
           <Card tone="subtle" className="flex flex-col gap-5">
             <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
@@ -83,15 +83,14 @@ export function DispatchAgentPage() {
                       <div className="text-caption text-secondary">{t(`intelligence.dispatch.capSub.${c.key}`)}</div>
                     </div>
                   </div>
-                  <Segmented
+                  <SegmentedControl
                     label={t(`intelligence.dispatch.cap.${c.key}`)}
                     value={levels[c.key]}
-                    onChange={(v) => setLevels((s) => ({ ...s, [c.key]: v }))}
+                    onValueChange={(v) => { if (!c.disabled.includes(v)) setLevels((s) => ({ ...s, [c.key]: v })) }}
                     options={AUTONOMY_LEVELS.map((l) => ({
                       value: l,
-                      label: t(`intelligence.dispatch.level.${l}`),
-                      disabled: c.disabled.includes(l),
-                      icon: LEVEL_ICON[l] ? <Icon name={LEVEL_ICON[l]!} size={12} /> : undefined,
+                      label: c.disabled.includes(l) ? <span className="text-tertiary">{t(`intelligence.dispatch.level.${l}`)}</span> : t(`intelligence.dispatch.level.${l}`),
+                      icon: LEVEL_ICON[l],
                     }))}
                   />
                 </li>
@@ -117,7 +116,7 @@ export function DispatchAgentPage() {
           </Card>
 
           <Card tone="subtle">
-            <CardHeader title={t('intelligence.dispatch.recent')} action={<button type="button" className="focus-ring rounded-sm text-body-sm font-medium text-ff-brand-500">{t('intelligence.dispatch.all')}</button>} />
+            <CardHeader title={t('intelligence.dispatch.recent')} action={<Button variant="ghost" size="sm">{t('intelligence.dispatch.all')}</Button>} />
             <ul className="flex flex-col gap-3">
               {DISPATCH_DECISIONS.map((d) => (
                 <li key={d.shipment} className="flex items-start gap-3 rounded-md bg-surface p-4 shadow-drop-sm">
@@ -125,7 +124,7 @@ export function DispatchAgentPage() {
                   <div className="min-w-0 flex-1">
                     <div className="text-body-md text-primary">{d.text}</div>
                     <div className="text-caption text-secondary">{d.wait}</div>
-                    <StatusChip tone={d.status === 'pending' ? 'warning' : 'success'} className="mt-2">{t(`intelligence.dispatch.status.${d.status}`)}</StatusChip>
+                    <StatusBadge status={d.status === 'pending' ? 'decisionPending' : 'decisionApproved'} className="mt-2">{t(`intelligence.dispatch.status.${d.status}`)}</StatusBadge>
                   </div>
                 </li>
               ))}
@@ -134,7 +133,7 @@ export function DispatchAgentPage() {
         </div>
       </div>
 
-      <SandboxDialog open={modal.isOpen('sandbox')} onClose={modal.close} />
+      <SandboxFlow open={modal.isOpen('sandbox')} onClose={modal.close} />
     </>
   )
 }
