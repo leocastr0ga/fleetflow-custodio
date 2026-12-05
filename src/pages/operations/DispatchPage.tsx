@@ -1,17 +1,23 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { useState } from 'react'
 import { Button, IconButton } from '../../components/ui/Button'
-import { OpsHeader, SearchPill, MonitoringPill } from '../../components/operations/OpsHeader'
-import { OpsMap, type OpsPin } from '../../components/operations/OpsMap'
-import { AiOrb, Chip, CustomerTile, Initials, Panel, RiskMeter, AiPanel } from '../../components/operations/primitives'
-import { ShipmentStatusChip } from '../../components/operations/status'
-import { AssignLoadModal, AutoAssignModal } from '../../components/operations/OpsModals'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { MonitoringPill } from '../../components/ui/MonitoringPill'
+import { Badge, StatusBadge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { AgentCard, AiOrb } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { NetworkMap, type MapPin } from '../../components/ui/NetworkMap'
+import { CustomerTile, RiskMeter } from '../../components/operations/domain'
+import { AssignLoadFlow, AutoAssignFlow } from '../../components/operations/OpsModals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { CUSTOMERS, DISPATCH_QUEUE, type ShipmentStatus } from '../../data/operations'
 import { cn } from '../../lib/cn'
 import { Icon } from '../../components/icons/Icon'
 
-const MAP_PINS: OpsPin[] = [
+const MAP_PINS: MapPin[] = [
   { id: 'oak', x: 390, y: 330, kind: 'warehouse' },
   { id: 'stk', x: 720, y: 170, kind: 'warehouse' },
   { id: 'v1', x: 340, y: 240, kind: 'vehicle', tone: 'ontime' },
@@ -39,12 +45,12 @@ export function DispatchPage() {
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
         breadcrumb={t('operations.dispatch.crumb')}
         title={t('operations.dispatch.title')}
+        search={{ placeholder: t('header.search') }}
         actions={
           <>
-            <SearchPill />
             <MonitoringPill />
             <Button variant="secondary" onClick={() => modal.open('auto-assign')}>{t('operations.dispatch.autoAssign', { count: 12 })}</Button>
             <Link to="/shipments/new" className="focus-ring inline-flex h-10 items-center gap-2 rounded-full bg-ff-brand-500 px-4 text-body-md font-medium text-white shadow-brand hover:bg-ff-brand-600">
@@ -55,12 +61,12 @@ export function DispatchPage() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[300px_minmax(0,1fr)_320px]">
+      <div className="grid gap-6 xl:grid-cols-[18.75rem_minmax(0,1fr)_20rem]">
         <Queue />
 
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="relative h-[330px] overflow-hidden rounded-card">
-            <OpsMap
+          <section className="relative h-82.5 overflow-hidden rounded-card">
+            <NetworkMap
               label={t('operations.dispatch.map')}
               pins={MAP_PINS}
               height="h-full"
@@ -80,7 +86,7 @@ export function DispatchPage() {
               <span className="inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-body-sm text-primary shadow-drop-sm">{t('operations.dispatch.filters.atRisk')}<span className="tabular text-tertiary">18</span></span>
               <span className="inline-flex h-8 items-center gap-2 rounded-full bg-surface px-3 text-body-sm text-primary shadow-drop-sm">{t('operations.dispatch.filters.warehouses')}<span className="tabular text-tertiary">3</span></span>
             </div>
-            <div className="absolute start-[40%] top-[38%] w-72 rounded-card bg-surface p-4 shadow-drop-lg">
+            <div className="absolute end-3 top-16 w-64 rounded-card bg-surface p-4 shadow-drop-lg">
               <div className="flex items-center gap-2">
                 <AiOrb size={22} />
                 <span className="text-overline uppercase text-ff-brand-600">{t('operations.dispatch.route.agent')} · SF-48291</span>
@@ -106,14 +112,12 @@ export function DispatchPage() {
             </div>
           </section>
 
-          <Panel tone="surface" className="p-5">
-            <div className="mb-4 flex items-start justify-between gap-4">
-              <div>
-                <h2 className="text-h2 text-primary">{t('operations.dispatch.timeline.title')}</h2>
-                <p className="text-caption text-secondary">{t('operations.dispatch.timeline.sub')}</p>
-              </div>
-              <Button variant="ghost" size="sm" icon="plus" className="text-ff-brand-600" onClick={() => modal.open('assign-load')}>{t('operations.common.assignNext')}</Button>
-            </div>
+          <Card
+            tone="surface"
+            title={t('operations.dispatch.timeline.title')}
+            description={t('operations.dispatch.timeline.sub')}
+            action={<Button variant="ghost" size="sm" icon="plus" className="text-ff-brand-600" onClick={() => modal.open('assign-load')}>{t('operations.common.assignNext')}</Button>}
+          >
             <div className="grid grid-cols-[7.5rem_1fr] gap-x-3 gap-y-3 text-caption">
               <div className="text-overline uppercase text-tertiary">{t('operations.dispatch.timeline.driver')}</div>
               <div className="relative flex justify-between text-tertiary tabular">
@@ -125,20 +129,21 @@ export function DispatchPage() {
                 <TimelineRow key={row.driver} row={row} />
               ))}
             </div>
-          </Panel>
+          </Card>
         </div>
 
-        <AgentPanel />
+        <AgentRail />
       </div>
 
-      <AutoAssignModal open={modal.isOpen('auto-assign')} onOpenChange={(o) => !o && modal.close()} />
-      <AssignLoadModal open={modal.isOpen('assign-load')} onOpenChange={(o) => !o && modal.close()} />
+      <AutoAssignFlow open={modal.isOpen('auto-assign')} onOpenChange={(o) => !o && modal.close()} />
+      <AssignLoadFlow open={modal.isOpen('assign-load')} onOpenChange={(o) => !o && modal.close()} />
     </>
   )
 }
 
 function Queue() {
   const { t } = useTranslation()
+  const [queueTab, setQueueTab] = useState<'all' | 'atRisk' | 'priority'>('all')
   return (
     <section className="flex min-w-0 flex-col gap-4">
       <div className="flex items-start justify-between">
@@ -148,21 +153,24 @@ function Queue() {
         </div>
         <IconButton icon="sliders" label={t('operations.common.filter')} className="size-9" />
       </div>
-      <div className="flex flex-wrap gap-2">
-        {(['all', 'atRisk', 'priority'] as const).map((k, i) => (
-          <button key={k} type="button" className={cn('focus-ring inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-body-sm', i === 0 ? 'bg-inverse font-medium text-white' : 'bg-subtle text-primary')}>
-            {t(`operations.dispatch.queue.tabs.${k}`)}
-            <span className="tabular opacity-70">{k === 'all' ? 46 : k === 'atRisk' ? 18 : 9}</span>
-          </button>
-        ))}
-      </div>
+      <SegmentedControl
+        label={t('operations.dispatch.queue.title')}
+        value={queueTab}
+        onValueChange={setQueueTab}
+        className="self-start"
+        options={(['all', 'atRisk', 'priority'] as const).map((k) => ({
+          value: k,
+          label: t(`operations.dispatch.queue.tabs.${k}`),
+          count: k === 'all' ? 46 : k === 'atRisk' ? 18 : 9,
+        }))}
+      />
       {DISPATCH_QUEUE.map((q, i) => {
         const c = CUSTOMERS[q.customer]
         return (
           <article key={q.id} className={cn('rounded-card border bg-surface p-4', i === 0 ? 'border-ff-brand-500 shadow-brand' : 'border-line')}>
             <div className="flex items-center justify-between gap-2">
               <span className="font-medium tabular text-primary">{q.id}</span>
-              <ShipmentStatusChip status={q.status as ShipmentStatus} />
+              <StatusBadge status={q.status as ShipmentStatus}>{t(`operations.status.${q.status}`)}</StatusBadge>
             </div>
             <div className="mt-3 flex items-center gap-2">
               <CustomerTile color={c.color} icon={c.icon} size={24} />
@@ -175,7 +183,7 @@ function Queue() {
             </div>
             <div className="mt-3 flex items-center justify-between gap-2 text-body-sm">
               {q.driver ? (
-                <span className="flex min-w-0 items-center gap-2"><Initials name={q.driver} size={24} /><span className="truncate text-primary">{q.driver}</span></span>
+                <span className="flex min-w-0 items-center gap-2"><Avatar name={q.driver} size={24} tone="neutral" /><span className="truncate text-primary">{q.driver}</span></span>
               ) : (
                 <span className="flex items-center gap-2 text-ff-brand-600"><Icon name="ai" size={14} />{t('operations.dispatch.queue.unassigned')}</span>
               )}
@@ -196,7 +204,7 @@ function TimelineRow({ row }: { row: (typeof TIMELINE)[number] }) {
   return (
     <>
       <div className="flex min-w-0 items-center gap-2">
-        <Initials name={row.initials} size={28} />
+        <Avatar name={row.initials} size={28} tone="neutral" />
         <span className="min-w-0">
           <span className="block truncate text-body-sm font-medium text-primary">{row.driver}</span>
           <span className="block text-tertiary">{row.code}</span>
@@ -221,10 +229,10 @@ function TimelineRow({ row }: { row: (typeof TIMELINE)[number] }) {
   )
 }
 
-function AgentPanel() {
+function AgentRail() {
   const { t } = useTranslation()
   return (
-    <AiPanel className="flex min-w-0 flex-col gap-4 self-start p-5">
+    <AgentCard className="flex min-w-0 flex-col gap-4 self-start">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <AiOrb size={36} />
@@ -233,7 +241,7 @@ function AgentPanel() {
             <div className="whitespace-nowrap text-overline uppercase text-ff-brand-600">{t("operations.dispatch.agent.need", { count: 3 })}</div>
           </div>
         </div>
-        <Chip tone="neutral" icon="lock">{t('operations.dispatch.agent.approveFirst')}</Chip>
+        <Badge tone="neutral" icon="lock">{t('operations.dispatch.agent.approveFirst')}</Badge>
       </div>
       {AGENT_ACTIONS.map((a) => (
         <article key={a.n} className="rounded-card bg-surface p-4">
@@ -244,7 +252,7 @@ function AgentPanel() {
               <p className="mt-1 text-body-sm text-secondary">{t(`operations.dispatch.agent.${a.key}.body`)}</p>
             </div>
           </div>
-          <Chip tone="success" className="mt-3">{t(`operations.dispatch.agent.chips.${a.chip}`)}</Chip>
+          <Badge tone="success" className="mt-3">{t(`operations.dispatch.agent.chips.${a.chip}`)}</Badge>
           <div className="mt-3 flex items-center gap-2">
             <Button size="sm" variant="dark">{t('operations.common.approve')}</Button>
             <Button size="sm" variant="secondary">{t('operations.common.review')}</Button>
@@ -252,7 +260,7 @@ function AgentPanel() {
           </div>
         </article>
       ))}
-    </AiPanel>
+    </AgentCard>
   )
 }
 

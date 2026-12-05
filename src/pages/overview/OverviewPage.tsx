@@ -1,12 +1,19 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { TFunction } from 'i18next'
 import { Link } from 'react-router'
 import { Button, IconButton } from '../../components/ui/Button'
 import { Skeleton } from '../../components/ui/Skeleton'
-import { Chip, KpiBand, AgentKicker, Bar, Panel, AiOrb, Initials } from '../../components/operations/primitives'
-import { OpsHeader, SearchPill, MonitoringPill } from '../../components/operations/OpsHeader'
-import { OpsMap } from '../../components/operations/OpsMap'
-import { TruckArt } from '../../components/operations/TruckArt'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { MonitoringPill } from '../../components/ui/MonitoringPill'
+import { StatusBadge } from '../../components/ui/Badge'
+import { Card, CardHeader } from '../../components/ui/Card'
+import { AgentCard, AgentKicker, AiOrb } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { Bar } from '../../components/ui/Bar'
+import { KpiStrip, type DeltaTone } from '../../components/ui/Stats'
+import { NetworkMap } from '../../components/ui/NetworkMap'
+import { ReeferTruck } from '../../components/ui/ReeferTruck'
 import { useScreenState } from '../../hooks/useScreenState'
 import { BRIEF_CAUSES, DISPATCH_TIMELINE, KPI_OVERVIEW, NETWORK_PINS, ROUTE_STOPS_OVERVIEW } from '../../data/operations'
 import { cn } from '../../lib/cn'
@@ -20,13 +27,14 @@ export function OverviewPage() {
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
+        variant="overview"
         breadcrumb={t('operations.overview.date')}
         title={t('operations.overview.greeting')}
         subtitle={t('operations.overview.subtitle')}
+        search={{ placeholder: t('header.search') }}
         actions={
           <>
-            <SearchPill />
             <MonitoringPill />
             <Link to="/shipments/new" className="focus-ring inline-flex h-10 items-center gap-2 rounded-full bg-ff-brand-500 px-4 text-body-md font-medium text-white shadow-brand hover:bg-ff-brand-600">
               <Icon name="plus" size={14} />
@@ -42,72 +50,72 @@ export function OverviewPage() {
           <div className="min-w-0 text-body-sm">
             <div className="font-semibold">{t('operations.overview.offline.title')}</div>
             <div className="text-primary">{t('operations.overview.offline.body')}</div>
-            <button type="button" className="focus-ring mt-1 font-medium underline">{t('operations.overview.offline.retry')}</button>
+            <Button variant="ghost" size="sm" className="mt-1 h-auto px-0 font-medium text-ff-warning-700 underline hover:bg-transparent hover:text-ff-warning-700">{t('operations.overview.offline.retry')}</Button>
           </div>
         </div>
       )}
 
       {loading ? (
-        <Skeleton className="mb-8 h-24 w-full rounded-card" />
+        <Skeleton className="mb-7 h-24 w-full rounded-card" />
       ) : (
-        <KpiBand
+        <KpiStrip
+          label={t('operations.overview.greeting')}
           items={KPI_OVERVIEW.map((k) => ({
             label: t(`operations.kpi.${k.key}`),
             value: k.value,
-            delta: <DeltaChip delta={k.delta} tone={k.tone} />,
+            ...kpiDelta(k.delta, k.tone, t),
             sub: t(`operations.overview.kpiSub.${k.key}`),
           }))}
-          className="mb-8"
         />
       )}
 
       <div className="grid gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2.1fr)]">
         <div className="flex min-w-0 flex-col gap-6">
-          {loading ? <Skeleton className="h-[460px] w-full rounded-card" /> : <RouteCard />}
+          {loading ? <Skeleton className="h-115 w-full rounded-card" /> : <RouteCard />}
           {loading ? (
-            <Skeleton className="h-[360px] w-full rounded-card" />
+            <Skeleton className="h-90 w-full rounded-card" />
           ) : (
-            <Panel className="p-0">
-              <div className="flex items-center justify-between px-5 pt-5">
-                <div>
-                  <h2 className="text-h2 text-primary">{t('operations.overview.network.title')}</h2>
-                  <p className="text-caption text-secondary">{t('operations.overview.network.items', { count: 18 })}</p>
-                </div>
-                <Button variant="ghost" size="sm" iconEnd icon="chevronRight" className="text-ff-brand-600">{t('operations.overview.network.open')}</Button>
+            <Card padded={false}>
+              <div className="px-5 pt-5">
+                <CardHeader
+                  title={t('operations.overview.network.title')}
+                  description={t('operations.overview.network.items', { count: 18 })}
+                  action={<Button variant="ghost" size="sm" iconEnd icon="chevronRight" className="text-ff-brand-600">{t('operations.overview.network.open')}</Button>}
+                />
               </div>
-              <div className="relative mt-4 h-[300px] overflow-hidden rounded-b-card">
-                <OpsMap label={t('operations.overview.network.title')} pins={NETWORK_PINS} controls={false} height="h-full" />
+              <div className="relative h-75 overflow-hidden rounded-b-card">
+                <NetworkMap label={t('operations.overview.network.title')} pins={NETWORK_PINS} controls={false} height="h-full" />
               </div>
-            </Panel>
+            </Card>
           )}
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
-          {loading ? <Skeleton className="h-[420px] w-full rounded-card" /> : <BriefCard />}
-          {loading ? <Skeleton className="h-[260px] w-full rounded-card" /> : <DispatchTimeline />}
+          {loading ? <Skeleton className="h-105 w-full rounded-card" /> : <BriefCard />}
+          {loading ? <Skeleton className="h-65 w-full rounded-card" /> : <DispatchTimeline />}
         </div>
       </div>
     </>
   )
 }
 
-function DeltaChip({ delta, tone }: { delta: string; tone: string }) {
-  const { t } = useTranslation()
-  if (delta === 'aiWatching') return <Chip tone="brand">{t('operations.overview.aiWatching')}</Chip>
-  if (delta === '4critical') return <Chip tone="danger">{t('operations.overview.critical', { count: 4 })}</Chip>
-  return <Chip tone={tone === 'success' ? 'lime' : tone === 'danger' ? 'danger' : 'neutral'} className="tabular">{delta}</Chip>
+/** Maps an overview KPI delta to the KpiStrip delta text and tone. */
+function kpiDelta(delta: string, tone: string, t: TFunction): { delta: string; deltaTone: DeltaTone } {
+  if (delta === 'aiWatching') return { delta: t('operations.overview.aiWatching'), deltaTone: 'ai' }
+  if (delta === '4critical') return { delta: t('operations.overview.critical', { count: 4 }), deltaTone: 'down' }
+  return { delta, deltaTone: tone === 'success' ? 'lime' : tone === 'danger' ? 'down' : 'neutral' }
 }
 
 function RouteCard() {
   const { t } = useTranslation()
   return (
-    <section className="relative overflow-hidden rounded-card bg-subtle p-6">
+    <Card className="relative overflow-hidden p-6">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0">
           <AgentKicker>{t('operations.overview.route.flagged')}</AgentKicker>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <h2 className="text-h1 text-primary">{t('operations.overview.route.title')}</h2>
-            <Chip tone="warning" icon="alert">{t('operations.status.atRisk')}</Chip>
+            <StatusBadge status="atRisk">{t('operations.status.atRisk')}</StatusBadge>
           </div>
           <p className="mt-1 text-caption text-secondary">SF-48291 · Acme Retail · 14 pallets</p>
         </div>
@@ -118,11 +126,11 @@ function RouteCard() {
         </div>
       </div>
 
-      <div className="relative mt-4 h-[230px]">
-        <TruckArt className="absolute start-1/2 top-[52%] h-auto w-[74%] -translate-x-1/2 -translate-y-1/2" />
+      <div className="relative mt-4 h-57.5">
+        <ReeferTruck className="absolute start-1/2 top-[52%] h-auto w-[60%] -translate-x-1/2 -translate-y-1/2" />
         <Callout className="start-0 top-[6%]">
           <div className="flex items-center gap-2">
-            <Initials name="Marcus Johnson" size={28} />
+            <Avatar name="Marcus Johnson" size={28} tone="neutral" />
             <div>
               <div className="text-body-sm font-medium text-primary">Marcus Johnson</div>
               <div className="text-caption text-secondary">{t('operations.overview.route.driverMeta')}</div>
@@ -154,7 +162,7 @@ function RouteCard() {
           </li>
         ))}
       </ol>
-    </section>
+    </Card>
   )
 }
 
@@ -184,7 +192,7 @@ function Callout({ children, className }: { children: ReactNode; className?: str
 function BriefCard() {
   const { t } = useTranslation()
   return (
-    <section className="rounded-card border border-ff-brand-100 bg-ff-ai-50 p-6">
+    <AgentCard className="p-6">
       <div className="flex items-start gap-3">
         <AiOrb size={36} />
         <div className="min-w-0 flex-1">
@@ -227,7 +235,7 @@ function BriefCard() {
         <Button variant="primary" icon="check">{t('operations.overview.brief.review')}</Button>
         <Button variant="ghost" className="text-ff-brand-600">{t('operations.overview.brief.activity')}</Button>
       </div>
-    </section>
+    </AgentCard>
   )
 }
 
@@ -235,14 +243,12 @@ function DispatchTimeline() {
   const { t } = useTranslation()
   const hours = ['08:00', '10:00', '12:00', '14:00', '16:00']
   return (
-    <Panel tone="surface" className="p-5">
-      <div className="mb-4 flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-h2 text-primary">{t('operations.overview.timeline.title')}</h2>
-          <p className="text-caption text-secondary">{t('operations.overview.timeline.sub')}</p>
-        </div>
-        <Button variant="ghost" size="sm" icon="plus" className="text-ff-brand-600">{t('operations.common.assignNext')}</Button>
-      </div>
+    <Card
+      tone="surface"
+      title={t('operations.overview.timeline.title')}
+      description={t('operations.overview.timeline.sub')}
+      action={<Button variant="ghost" size="sm" icon="plus" className="text-ff-brand-600">{t('operations.common.assignNext')}</Button>}
+    >
       <div className="grid grid-cols-[7rem_1fr] gap-x-3 gap-y-3 text-caption">
         <div />
         <div className="flex justify-between text-tertiary tabular">{hours.map((h) => <span key={h}>{h}</span>)}</div>
@@ -250,7 +256,7 @@ function DispatchTimeline() {
           <Row key={row.driver} driver={row.driver} code={row.code} pre={row.pre} blocks={row.blocks} />
         ))}
       </div>
-    </Panel>
+    </Card>
   )
 }
 

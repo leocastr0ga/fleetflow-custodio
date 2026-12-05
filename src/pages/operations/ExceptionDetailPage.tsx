@@ -1,10 +1,16 @@
-import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
-import { OpsHeader } from '../../components/operations/OpsHeader'
-import { AgentTag, Chip, CustomerTile, Initials, Panel, AiPanel } from '../../components/operations/primitives'
-import { ResolveExceptionModal } from '../../components/operations/OpsModals'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Badge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { Fact } from '../../components/ui/Stats'
+import { AgentCard, AgentTag } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { TextField } from '../../components/ui/TextField'
+import { CustomerTile } from '../../components/operations/domain'
+import { ResolveExceptionFlow } from '../../components/operations/OpsModals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { CUSTOMERS } from '../../data/operations'
 import { cn } from '../../lib/cn'
@@ -20,7 +26,8 @@ export function ExceptionDetailPage() {
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
+        variant="detail"
         back={{ to: '/exceptions', label: t('operations.common.back') }}
         breadcrumb={t('operations.exceptionDetail.crumb')}
         title={t('operations.exceptionDetail.title')}
@@ -33,45 +40,33 @@ export function ExceptionDetailPage() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26.25rem]">
         <div className="flex min-w-0 flex-col gap-6">
-          <section className="grid gap-x-8 gap-y-5 rounded-card bg-subtle p-6 md:grid-cols-4">
-            <Fact label={t('operations.exceptionDetail.facts.severity')}>
-              <span className="inline-flex h-6 items-center gap-2 rounded-full bg-ff-danger-50 px-2.5 text-caption font-semibold uppercase text-ff-danger-700"><span className="size-1.5 rounded-full bg-ff-danger-500" />{t('operations.severity.critical')}</span>
-            </Fact>
-            <Fact label={t('operations.exceptionDetail.facts.status')}>
-              <Chip tone="danger" icon="close">{t('operations.exceptionDetail.facts.failed')}</Chip>
-            </Fact>
-            <Fact label={t('operations.exceptionDetail.facts.customer')}>
-              <span className="flex items-center gap-2 text-body-md text-primary"><CustomerTile color={atlas.color} icon={atlas.icon} size={24} />Atlas Home Goods</span>
-            </Fact>
-            <Fact label={t('operations.exceptionDetail.facts.driver')}>
-              <span className="flex items-center gap-2 text-body-md text-primary"><Initials name="Darnell Price" size={24} />Darnell Price</span>
-            </Fact>
-            <Fact label={t('operations.exceptionDetail.facts.opened')} className="md:col-span-2">
-              <span className="text-body-md text-primary">11:48 AM · {t('operations.exceptionDetail.facts.byAgent')}</span>
-            </Fact>
-            <Fact label={t('operations.exceptionDetail.facts.owner')} className="md:col-span-2">
-              <span className="flex items-center gap-2 text-body-md text-primary"><Initials name="Priya Nair" size={24} />Priya Nair</span>
-            </Fact>
-          </section>
+          <Card className="grid gap-x-8 gap-y-5 p-6 md:grid-cols-4">
+            <Fact label={t('operations.exceptionDetail.facts.severity')} value={<Badge tone="danger" dot className="font-semibold uppercase">{t('operations.severity.critical')}</Badge>} />
+            <Fact label={t('operations.exceptionDetail.facts.status')} value={<Badge tone="danger" icon="close">{t('operations.exceptionDetail.facts.failed')}</Badge>} />
+            <Fact label={t('operations.exceptionDetail.facts.customer')} value={<span className="flex items-center gap-2 text-body-md text-primary"><CustomerTile color={atlas.color} icon={atlas.icon} size={24} />Atlas Home Goods</span>} />
+            <Fact label={t('operations.exceptionDetail.facts.driver')} value={<span className="flex items-center gap-2 text-body-md text-primary"><Avatar name="Darnell Price" size={24} tone="neutral" />Darnell Price</span>} />
+            <Fact label={t('operations.exceptionDetail.facts.opened')} className="md:col-span-2" value={<span className="text-body-md text-primary">11:48 AM · {t('operations.exceptionDetail.facts.byAgent')}</span>} />
+            <Fact label={t('operations.exceptionDetail.facts.owner')} className="md:col-span-2" value={<span className="flex items-center gap-2 text-body-md text-primary"><Avatar name="Priya Nair" size={24} tone="neutral" />Priya Nair</span>} />
+          </Card>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {(['delay', 'cost', 'sla', 'similar'] as const).map((k) => (
-              <Panel key={k} className="flex flex-col gap-1">
+              <Card key={k} className="flex flex-col gap-1">
                 <div className="text-overline uppercase text-tertiary">{t(`operations.exceptionDetail.metrics.${k}.label`)}</div>
                 <div className="text-metric-lg tabular text-primary">{t(`operations.exceptionDetail.metrics.${k}.value`)}</div>
                 <div className={cn('text-caption', k === 'delay' ? 'text-ff-danger-700' : k === 'sla' ? 'text-ff-warning-700' : 'text-secondary')}>{t(`operations.exceptionDetail.metrics.${k}.sub`)}</div>
-              </Panel>
+              </Card>
             ))}
           </div>
 
           <div className="grid gap-6 lg:grid-cols-2">
-            <Panel tone="surface" className="p-5">
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-h2 text-primary">{t('operations.exceptionDetail.timeline.title')}</h2>
-                <span className="text-caption text-tertiary">{t('operations.exceptionDetail.timeline.zone')}</span>
-              </div>
+            <Card
+              tone="surface"
+              title={t('operations.exceptionDetail.timeline.title')}
+              action={<span className="text-caption text-tertiary">{t('operations.exceptionDetail.timeline.zone')}</span>}
+            >
               <ol className="flex flex-col">
                 {(['arrived', 'noReceiver', 'opened'] as const).map((k, i, arr) => (
                   <li key={k} className="relative grid grid-cols-[4.5rem_1fr] gap-3 pb-5 last:pb-0">
@@ -80,7 +75,7 @@ export function ExceptionDetailPage() {
                       <span className={cn('absolute start-0 top-0 inline-flex size-6 items-center justify-center rounded-full text-white', k === 'arrived' ? 'bg-ff-success-500' : k === 'noReceiver' ? 'bg-ff-danger-500' : 'bg-inverse')}>
                         <Icon name={k === 'arrived' ? 'check' : k === 'noReceiver' ? 'alert' : 'ai'} size={12} />
                       </span>
-                      {i < arr.length - 1 && <span className="absolute start-[11px] top-6 -bottom-1 w-px bg-line" />}
+                      {i < arr.length - 1 && <span className="absolute start-2.75 top-6 -bottom-1 w-px bg-line" />}
                       <span className="block text-body-md font-medium text-primary">{t(`operations.exceptionDetail.timeline.${k}.title`)}</span>
                       <span className="block text-caption text-secondary">{t(`operations.exceptionDetail.timeline.${k}.sub`)}</span>
                     </span>
@@ -88,20 +83,21 @@ export function ExceptionDetailPage() {
                 ))}
               </ol>
               <div className="mt-5 flex gap-2 border-t border-line pt-4">
-                <input
+                <TextField
                   aria-label={t('operations.exceptionDetail.timeline.note')}
                   placeholder={t('operations.exceptionDetail.timeline.note')}
-                  className="focus-ring h-9 min-w-0 flex-1 rounded-full border border-strong bg-surface px-4 text-body-sm text-primary placeholder:text-tertiary"
+                  className="h-9 min-w-0 flex-1 rounded-full px-4 text-body-sm"
                 />
                 <Button size="sm" variant="secondary">{t('operations.exceptionDetail.timeline.add')}</Button>
               </div>
-            </Panel>
+            </Card>
 
-            <Panel tone="surface" className="flex flex-col gap-4 p-5">
-              <div className="flex items-center justify-between">
-                <h2 className="text-h2 text-primary">{t('operations.exceptionDetail.evidence.title')}</h2>
-                <span className="text-caption text-tertiary">{t('operations.exceptionDetail.evidence.caption')}</span>
-              </div>
+            <Card
+              tone="surface"
+              title={t('operations.exceptionDetail.evidence.title')}
+              action={<span className="text-caption text-tertiary">{t('operations.exceptionDetail.evidence.caption')}</span>}
+            >
+              <div className="flex flex-col gap-4">
               <div className="relative flex aspect-[4/3] items-end overflow-hidden rounded-card bg-[linear-gradient(180deg,#d9dbe0,#b9bdc6)]">
                 <div className="absolute inset-x-6 top-6 bottom-16 grid grid-cols-6 gap-1.5 opacity-60" aria-hidden>
                   {Array.from({ length: 18 }).map((_, i) => (
@@ -113,19 +109,20 @@ export function ExceptionDetailPage() {
                 </div>
               </div>
               <div className="flex items-start gap-3 rounded-md bg-subtle p-3">
-                <Initials name="Darnell Price" size={28} />
+                <Avatar name="Darnell Price" size={28} tone="neutral" />
                 <div className="min-w-0">
                   <div className="text-caption font-medium text-primary">Darnell Price · {t('operations.exceptionDetail.evidence.driverNote')}</div>
                   <p className="text-body-sm text-secondary">{t('operations.exceptionDetail.evidence.note')}</p>
                 </div>
               </div>
               <Button variant="secondary" size="sm" icon="download" className="self-start">BOL-48612.pdf</Button>
-            </Panel>
+              </div>
+            </Card>
           </div>
         </div>
 
         <aside className="flex min-w-0 flex-col gap-6">
-          <AiPanel className="p-0">
+          <AgentCard className="p-0">
             <div className="p-5">
               <div className="flex items-center justify-between gap-3">
                 <AgentTag>{t('operations.agents.exception')}</AgentTag>
@@ -157,51 +154,34 @@ export function ExceptionDetailPage() {
                 <Button variant="ghost">{t('operations.common.dismiss')}</Button>
               </div>
             </div>
-          </AiPanel>
+          </AgentCard>
 
-          <Panel tone="surface" className="flex flex-col gap-4 p-5">
+          <Card tone="surface" className="flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
-              <Chip tone="ai">{t('operations.exceptionDetail.draft.agent')}</Chip>
-              <span className="inline-flex items-center gap-2 text-body-sm text-secondary">{t('operations.exceptionDetail.draft.to')} <Initials name="Thomas Reed" size={24} /><span className="text-primary">Thomas Reed</span></span>
+              <Badge tone="ai">{t('operations.exceptionDetail.draft.agent')}</Badge>
+              <span className="inline-flex items-center gap-2 text-body-sm text-secondary">{t('operations.exceptionDetail.draft.to')} <Avatar name="Thomas Reed" size={24} tone="neutral" /><span className="text-primary">Thomas Reed</span></span>
             </div>
             <p className="rounded-md bg-subtle p-4 text-body-md text-primary">{t('operations.exceptionDetail.draft.body')}</p>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-caption text-tertiary">{t('operations.exceptionDetail.draft.tone')}</span>
-              <div role="radiogroup" aria-label={t('operations.exceptionDetail.draft.tone')} className="flex gap-2">
-                {TONES.map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={tone === k}
-                    onClick={() => setTone(k)}
-                    className={cn('focus-ring h-7 rounded-full px-3 text-caption font-medium', tone === k ? 'bg-inverse text-white' : 'bg-subtle text-primary')}
-                  >
-                    {t(`operations.exceptionDetail.draft.tones.${k}`)}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl
+                label={t('operations.exceptionDetail.draft.tone')}
+                value={tone}
+                onValueChange={setTone}
+                options={TONES.map((k) => ({ value: k, label: t(`operations.exceptionDetail.draft.tones.${k}`) }))}
+              />
             </div>
             <div className="flex flex-wrap items-center justify-end gap-2">
               <Button size="sm" variant="secondary">{t('operations.common.edit')}</Button>
               <Button size="sm" variant="ghost">{t('operations.exceptionDetail.draft.dontSend')}</Button>
               <Button size="sm" variant="primary" icon="send">{t('operations.common.send')}</Button>
             </div>
-          </Panel>
+          </Card>
         </aside>
       </div>
 
-      <ResolveExceptionModal open={modal.isOpen('resolve')} onOpenChange={(o) => !o && modal.close()} />
+      <ResolveExceptionFlow open={modal.isOpen('resolve')} onOpenChange={(o) => !o && modal.close()} />
     </>
-  )
-}
-
-function Fact({ label, children, className }: { label: string; children: ReactNode; className?: string }) {
-  return (
-    <div className={cn('min-w-0', className)}>
-      <div className="text-overline uppercase text-tertiary">{label}</div>
-      <div className="mt-2">{children}</div>
-    </div>
   )
 }
 

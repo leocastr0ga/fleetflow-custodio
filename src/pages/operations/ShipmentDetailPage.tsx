@@ -1,10 +1,14 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '../../components/ui/Button'
-import { OpsHeader } from '../../components/operations/OpsHeader'
-import { AgentKicker, AgentTag, AiOrb, Chip, Fact, Panel, AiPanel, Initials } from '../../components/operations/primitives'
-import { TruckArt } from '../../components/operations/TruckArt'
-import { ApproveRerouteModal, ReassignDriverModal, ShareTrackingModal } from '../../components/operations/OpsModals'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Badge, StatusBadge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { AgentCard, AgentKicker, AgentTag, AiOrb } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { Fact } from '../../components/ui/Stats'
+import { ReeferTruck } from '../../components/ui/ReeferTruck'
+import { ApproveRerouteFlow, ReassignDriverFlow, ShareTrackingFlow } from '../../components/operations/OpsModals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { useScreenState } from '../../hooks/useScreenState'
 import { SHIPMENT_DETAIL } from '../../data/operations'
@@ -18,7 +22,8 @@ export function ShipmentDetailPage() {
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
+        variant="detail"
         back={{ to: '/shipments', label: t('operations.common.back') }}
         breadcrumb={t('operations.detail.crumb')}
         title={t('operations.detail.title', { id: SHIPMENT_DETAIL.id })}
@@ -35,21 +40,20 @@ export function ShipmentDetailPage() {
         }
       />
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="flex min-w-0 flex-col gap-6">
           <Hero rerouted={rerouted} onReassign={() => modal.open('reassign-driver')} />
           <div className="grid gap-6 md:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
             <LoadPlan />
             <div className="flex flex-col gap-6">
-              <Panel className="flex flex-col gap-4">
+              <Card className="flex flex-col gap-4">
                 <Fact label={t('operations.detail.poBol')} value={SHIPMENT_DETAIL.po} />
                 <Fact label={t('operations.detail.pickup')} value={SHIPMENT_DETAIL.pickup} />
-              </Panel>
-              <Panel>
-                <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-h2 text-primary">{t('operations.detail.documents')}</h2>
-                  <span className="text-caption tabular text-secondary">{SHIPMENT_DETAIL.documents}</span>
-                </div>
+              </Card>
+              <Card
+                title={t('operations.detail.documents')}
+                action={<span className="text-caption tabular text-secondary">{SHIPMENT_DETAIL.documents}</span>}
+              >
                 <ul className="flex flex-col divide-y divide-line text-body-sm">
                   {(['bol', 'rate', 'pod'] as const).map((d) => (
                     <li key={d} className="flex items-center gap-3 py-2.5">
@@ -59,37 +63,37 @@ export function ShipmentDetailPage() {
                     </li>
                   ))}
                 </ul>
-              </Panel>
+              </Card>
             </div>
           </div>
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
           <RiskCard rerouted={rerouted} onApprove={() => modal.open('approve-reroute')} />
-          <Panel tone="surface">
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-h2 text-primary">{t('operations.detail.timeline.title')}</h2>
-              <span className="text-overline uppercase text-tertiary">{t('operations.detail.timeline.zone')}</span>
-            </div>
+          <Card
+            tone="surface"
+            title={t('operations.detail.timeline.title')}
+            action={<span className="text-overline uppercase text-tertiary">{t('operations.detail.timeline.zone')}</span>}
+          >
             <ol className="flex flex-col">
               {SHIPMENT_DETAIL.timeline.map((e, i) => (
                 <li key={e.time} className="relative grid grid-cols-[3.5rem_1fr] gap-3 pb-5 last:pb-0">
                   <span className="pt-0.5 text-caption tabular text-tertiary">{e.time}</span>
                   <span className="relative ps-6">
                     <span className={cn('absolute start-0 top-1 size-3 rounded-full', e.state === 'done' ? 'bg-ff-success-500' : 'border-2 border-strong bg-surface')} />
-                    {i < SHIPMENT_DETAIL.timeline.length - 1 && <span className="absolute start-[5px] top-4 -bottom-1 w-px bg-line" />}
+                    {i < SHIPMENT_DETAIL.timeline.length - 1 && <span className="absolute start-1.25 top-4 -bottom-1 w-px bg-line" />}
                     <span className="block text-body-md text-primary">{t(`operations.detail.timeline.events.${i}`)}</span>
                   </span>
                 </li>
               ))}
             </ol>
-          </Panel>
+          </Card>
         </div>
       </div>
 
-      <ApproveRerouteModal open={modal.isOpen('approve-reroute')} onOpenChange={(o) => !o && modal.close()} />
-      <ShareTrackingModal open={modal.isOpen('share-tracking')} onOpenChange={(o) => !o && modal.close()} />
-      <ReassignDriverModal open={modal.isOpen('reassign-driver')} onOpenChange={(o) => !o && modal.close()} />
+      <ApproveRerouteFlow open={modal.isOpen('approve-reroute')} onOpenChange={(o) => !o && modal.close()} />
+      <ShareTrackingFlow open={modal.isOpen('share-tracking')} onOpenChange={(o) => !o && modal.close()} />
+      <ReassignDriverFlow open={modal.isOpen('reassign-driver')} onOpenChange={(o) => !o && modal.close()} />
     </>
   )
 }
@@ -97,13 +101,13 @@ export function ShipmentDetailPage() {
 function Hero({ rerouted, onReassign }: { rerouted: boolean; onReassign: () => void }) {
   const { t } = useTranslation()
   return (
-    <section className="relative overflow-hidden rounded-card bg-subtle p-6">
+    <Card className="relative overflow-hidden p-6">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div className="min-w-0">
           <AgentKicker>{rerouted ? t('operations.detail.hero.approved') : t('operations.detail.hero.flagged')}</AgentKicker>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <h2 className="text-h1 text-primary">{t('operations.overview.route.title')}</h2>
-            <Chip tone={rerouted ? 'ai' : 'warning'} icon={rerouted ? 'truck' : 'alert'}>{t(rerouted ? 'operations.status.inTransit' : 'operations.status.atRisk')}</Chip>
+            <StatusBadge status={rerouted ? 'inTransit' : 'atRisk'}>{t(rerouted ? 'operations.status.inTransit' : 'operations.status.atRisk')}</StatusBadge>
           </div>
           <p className="mt-1 text-caption text-secondary">SF-48291 · Acme Retail · 14 pallets</p>
         </div>
@@ -123,16 +127,16 @@ function Hero({ rerouted, onReassign }: { rerouted: boolean; onReassign: () => v
         </div>
       </div>
 
-      <div className="relative mt-4 h-[250px]">
-        <TruckArt className="absolute start-1/2 top-1/2 h-auto w-[90%] -translate-x-1/2 -translate-y-1/2" />
+      <div className="relative mt-4 h-62.5">
+        <ReeferTruck className="absolute start-1/2 top-1/2 h-auto w-[90%] -translate-x-1/2 -translate-y-1/2" />
         <Callout className="start-0 top-[4%]">
           <div className="flex items-center gap-2">
-            <Initials name="Marcus Johnson" size={28} />
+            <Avatar name="Marcus Johnson" size={28} tone="neutral" />
             <div>
               <div className="text-body-sm font-medium text-primary">Marcus Johnson</div>
               <div className="text-caption text-secondary">{t('operations.overview.route.driverMeta')}</div>
             </div>
-            <button type="button" onClick={onReassign} className="focus-ring ms-2 rounded-full px-2 py-0.5 text-caption font-medium text-ff-brand-600 hover:bg-ff-ai-50">{t('operations.detail.hero.reassign')}</button>
+            <Button variant="ghost" size="sm" onClick={onReassign} className="ms-2 h-6 px-2 text-caption text-ff-brand-600 hover:bg-ff-ai-50 hover:text-ff-brand-600">{t('operations.detail.hero.reassign')}</Button>
           </div>
         </Callout>
         <Callout className="end-0 top-[8%]">
@@ -150,7 +154,7 @@ function Hero({ rerouted, onReassign }: { rerouted: boolean; onReassign: () => v
       </div>
 
       <RouteProgress rerouted={rerouted} />
-    </section>
+    </Card>
   )
 }
 
@@ -168,7 +172,7 @@ function RouteProgress({ rerouted }: { rerouted: boolean }) {
       <div className="absolute inset-x-0 top-3 h-0.5 bg-strong" aria-hidden />
       <div className="absolute start-0 top-3 h-0.5 w-1/2 bg-inverse" aria-hidden />
       <span className="absolute top-0 h-12 w-[26%] start-[52%] -translate-x-1/2 rounded-t-full border-2 border-dashed border-ff-brand-500 border-b-0 opacity-70" aria-hidden />
-      <div className="absolute start-[52%] top-[-10px] -translate-x-1/2 rounded-full bg-surface px-2.5 py-1 text-caption font-medium text-ff-brand-600 shadow-drop-sm">
+      <div className="absolute start-[52%] -top-2.5 -translate-x-1/2 rounded-full bg-surface px-2.5 py-1 text-caption font-medium text-ff-brand-600 shadow-drop-sm">
         <span className="inline-flex items-center gap-1.5"><AiOrb size={14} />{t('operations.detail.hero.detour')}</span>
       </div>
       {stops.map((s) => (
@@ -213,27 +217,27 @@ function LoadPlan() {
   const { t } = useTranslation()
   const { used, total } = SHIPMENT_DETAIL.positions
   return (
-    <Panel>
+    <Card>
       <div className="mb-1 flex items-start justify-between gap-4">
         <div>
           <h2 className="text-h2 text-primary">{t('operations.detail.load.title', { trailer: SHIPMENT_DETAIL.trailer })}</h2>
           <p className="text-caption text-secondary">{t('operations.detail.load.sub', { used, total, weight: SHIPMENT_DETAIL.weight.used, max: SHIPMENT_DETAIL.weight.total })}</p>
         </div>
-        <Chip tone="ai" icon="snowflake">{t('operations.detail.load.stable')}</Chip>
+        <Badge tone="ai" icon="snowflake">{t('operations.detail.load.stable')}</Badge>
       </div>
       <div className="mt-5 grid grid-cols-[repeat(13,minmax(0,1fr))] gap-1.5" role="img" aria-label={t('operations.detail.load.title', { trailer: SHIPMENT_DETAIL.trailer })}>
         {Array.from({ length: total }).map((_, i) => (
           <span key={i} className={cn('aspect-[3/4] rounded-sm border', i < used ? 'border-ff-brand-200 bg-ff-brand-100' : 'border-line bg-surface')} />
         ))}
       </div>
-    </Panel>
+    </Card>
   )
 }
 
 function RiskCard({ rerouted, onApprove }: { rerouted: boolean; onApprove: () => void }) {
   const { t } = useTranslation()
   return (
-    <AiPanel className="p-0">
+    <AgentCard className="p-0">
       <div className="p-5">
         <div className="flex items-center justify-between gap-3">
           <AgentTag>{t('operations.agents.route')}</AgentTag>
@@ -274,7 +278,7 @@ function RiskCard({ rerouted, onApprove }: { rerouted: boolean; onApprove: () =>
           {!rerouted && <Button variant="ghost">{t('operations.common.dismiss')}</Button>}
         </div>
       </div>
-    </AiPanel>
+    </AgentCard>
   )
 }
 

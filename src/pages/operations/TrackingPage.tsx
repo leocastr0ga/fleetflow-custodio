@@ -1,17 +1,23 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton } from '../../components/ui/Button'
-import { OpsHeader, SearchPill, MonitoringPill } from '../../components/operations/OpsHeader'
-import { OpsMap, type OpsPath, type OpsPin } from '../../components/operations/OpsMap'
-import { AgentTag, AiOrb, Bar, Chip, Initials, Segmented } from '../../components/operations/primitives'
-import { ShipmentStatusChip } from '../../components/operations/status'
-import { TruckArt } from '../../components/operations/TruckArt'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { MonitoringPill } from '../../components/ui/MonitoringPill'
+import { StatusBadge } from '../../components/ui/Badge'
+import { Card } from '../../components/ui/Card'
+import { AgentCard, AgentTag, AiOrb } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { Bar } from '../../components/ui/Bar'
+import { SegmentedControl, Toggle } from '../../components/ui/Controls'
+import { PressableRow } from '../../components/ui/PressableRow'
+import { NetworkMap, type MapRoute, type MapPin } from '../../components/ui/NetworkMap'
+import { ReeferTruck } from '../../components/ui/ReeferTruck'
 import { useScreenState } from '../../hooks/useScreenState'
 import { ACTIVE_VEHICLES, TRACKING_FILTERS, type ShipmentStatus } from '../../data/operations'
 import { cn } from '../../lib/cn'
 import { Icon } from '../../components/icons/Icon'
 
-const PINS: OpsPin[] = [
+const PINS: MapPin[] = [
   { id: 'sf48291', x: 430, y: 300, kind: 'vehicle', tone: 'danger', label: 'SF-48291' },
   { id: 'v118', x: 290, y: 420, kind: 'vehicle', tone: 'danger' },
   { id: 'v162', x: 720, y: 430, kind: 'vehicle', tone: 'ontime' },
@@ -21,7 +27,7 @@ const PINS: OpsPin[] = [
   { id: 'ai', x: 360, y: 140, kind: 'vehicle', tone: 'ai' },
 ]
 
-const PATHS: OpsPath[] = [
+const PATHS: MapRoute[] = [
   { d: 'M430 300 L300 430 L250 520', tone: 'delayed' },
   { d: 'M430 300 L460 170 L560 110', tone: 'ai' },
   { d: 'M430 300 L620 420 L720 430', tone: 'current' },
@@ -32,20 +38,21 @@ export function TrackingPage() {
   const rerouted = useScreenState() === 'rerouted'
   const [view, setView] = useState<'map' | 'split' | 'list'>('map')
   const [active, setActive] = useState('V-204')
+  const [roadTab, setRoadTab] = useState<'all' | 'moving' | 'alerts'>('all')
   const [filter, setFilter] = useState<'all' | 'drivers' | 'shipments' | 'delayed' | 'atRisk' | 'completed'>('all')
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
         breadcrumb={t('operations.tracking.crumb')}
         title={t('operations.tracking.title')}
+        search={{ placeholder: t('header.search') }}
         actions={
           <>
-            <SearchPill />
-            <Segmented
+            <SegmentedControl
               label={t('operations.tracking.layout')}
               value={view}
-              onChange={setView}
+              onValueChange={setView}
               options={[
                 { value: 'map', label: t('operations.tracking.views.map') },
                 { value: 'split', label: t('operations.tracking.views.split') },
@@ -58,7 +65,7 @@ export function TrackingPage() {
         }
       />
 
-      <div className="grid gap-5 xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+      <div className="grid gap-5 xl:grid-cols-[18.75rem_minmax(0,1fr)_21.25rem]">
         <section className="flex min-w-0 flex-col gap-4">
           <div className="flex items-start justify-between">
             <div>
@@ -67,26 +74,29 @@ export function TrackingPage() {
             </div>
             <IconButton icon="sliders" label={t('operations.common.filter')} className="size-9" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            {(['all', 'moving', 'alerts'] as const).map((k) => (
-              <button key={k} type="button" className={cn('focus-ring inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-body-sm', k === 'all' ? 'bg-inverse font-medium text-white' : 'bg-subtle text-primary')}>
-                {t(`operations.tracking.road.tabs.${k}`)}
-                <span className="tabular opacity-70">{TRACKING_FILTERS[k]}</span>
-              </button>
-            ))}
-          </div>
+          <SegmentedControl
+            label={t('operations.tracking.road.title')}
+            value={roadTab}
+            onValueChange={setRoadTab}
+            className="self-start"
+            options={(['all', 'moving', 'alerts'] as const).map((k) => ({
+              value: k,
+              label: t(`operations.tracking.road.tabs.${k}`),
+              count: TRACKING_FILTERS[k],
+            }))}
+          />
           <ul className="flex flex-col gap-3">
             {ACTIVE_VEHICLES.map((v) => {
               const on = v.id === active
               return (
                 <li key={v.id}>
-                  <button
-                    type="button"
+                  <PressableRow
+                    aria-pressed={on}
                     onClick={() => setActive(v.id)}
-                    className={cn('focus-ring w-full rounded-card border bg-surface p-4 text-start', on ? 'border-ff-brand-500' : 'border-transparent bg-subtle')}
+                    className={cn('block rounded-card border p-4', on ? 'border-ff-brand-500 bg-surface hover:bg-surface' : 'border-transparent bg-subtle')}
                   >
                     <div className="flex items-start gap-3">
-                      <Initials name={v.driver} size={36} />
+                      <Avatar name={v.driver} size={36} tone="neutral" />
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-body-md font-medium text-primary">{v.driver}</div>
                         <div className="text-caption text-secondary">{v.id} · {v.shipment}</div>
@@ -97,22 +107,22 @@ export function TrackingPage() {
                       </div>
                     </div>
                     <div className="mt-3 flex items-center justify-between gap-2">
-                      <ShipmentStatusChip status={v.status as ShipmentStatus} />
+                      <StatusBadge status={v.status as ShipmentStatus}>{t(`operations.status.${v.status}`)}</StatusBadge>
                       <span className="inline-flex items-center gap-1 text-caption text-secondary"><Icon name="pin" size={12} />{v.place}</span>
                     </div>
                     <Bar value={v.progress} tone={v.status === 'delayed' ? 'danger' : 'brand'} className="mt-3" />
-                  </button>
+                  </PressableRow>
                 </li>
               )
             })}
           </ul>
         </section>
 
-        <section className="relative min-h-[640px] overflow-hidden rounded-card">
-          <OpsMap
+        <section className="relative min-h-160 overflow-hidden rounded-card">
+          <NetworkMap
             label={t('operations.tracking.map')}
             pins={PINS}
-            paths={PATHS}
+            routes={PATHS}
             height="h-full"
             legend={
               <>
@@ -126,16 +136,16 @@ export function TrackingPage() {
           >
             <div className="absolute start-3 top-3 flex max-w-[calc(100%-5rem)] flex-wrap gap-2">
               {(['all', 'drivers', 'shipments', 'delayed', 'atRisk', 'completed'] as const).map((k) => (
-                <button
+                <Toggle
                   key={k}
-                  type="button"
-                  onClick={() => setFilter(k)}
-                  className={cn('focus-ring inline-flex h-8 items-center gap-2 rounded-full px-3 text-body-sm shadow-drop-sm', filter === k ? 'bg-inverse text-white' : 'bg-surface text-primary')}
+                  pressed={filter === k}
+                  onPressedChange={() => setFilter(k)}
+                  icon={filter === k ? 'check' : undefined}
+                  className="shadow-drop-sm"
                 >
-                  {filter === k && <Icon name="check" size={12} />}
                   {t(`operations.tracking.map_filters.${k}`)}
-                  <span className={cn('tabular', filter === k ? 'text-white/60' : 'text-tertiary')}>{t(`operations.tracking.map_counts.${k}`)}</span>
-                </button>
+                  <span className="tabular text-tertiary">{t(`operations.tracking.map_counts.${k}`)}</span>
+                </Toggle>
               ))}
             </div>
             <div className="absolute start-[58%] top-[43%] flex items-center gap-2 rounded-md bg-surface px-3 py-2 shadow-drop-md">
@@ -145,10 +155,10 @@ export function TrackingPage() {
                 <div className={cn('text-caption', rerouted ? 'text-ff-success-700' : 'text-ff-danger-700')}>{rerouted ? t('operations.tracking.onTimeI680') : t('operations.tracking.lateI80')}</div>
               </div>
             </div>
-          </OpsMap>
+          </NetworkMap>
         </section>
 
-        <aside className="flex min-w-0 flex-col gap-4 self-start rounded-card border border-line bg-surface p-5 shadow-drop-md">
+        <Card tone="surface" className="flex min-w-0 flex-col gap-4 self-start shadow-drop-md">
           <div className="flex items-start justify-between gap-3">
             <div>
               <div className="flex items-center gap-2 text-overline uppercase text-ff-success-700">
@@ -162,12 +172,12 @@ export function TrackingPage() {
           </div>
 
           <div className="relative rounded-card bg-subtle p-3">
-            <TruckArt className="h-auto w-full" />
-            <Chip tone={rerouted ? 'ai' : 'warning'} icon={rerouted ? 'truck' : 'alert'} className="absolute start-3 top-3">{t(rerouted ? 'operations.status.inTransit' : 'operations.status.atRisk')}</Chip>
+            <ReeferTruck className="h-auto w-full" />
+            <StatusBadge status={rerouted ? 'inTransit' : 'atRisk'} className="absolute start-3 top-3">{t(rerouted ? 'operations.status.inTransit' : 'operations.status.atRisk')}</StatusBadge>
           </div>
 
           <div className="flex items-center gap-3">
-            <Initials name={t('operations.tracking.vehicle.driverName')} size={40} />
+            <Avatar name={t('operations.tracking.vehicle.driverName')} size={40} tone="neutral" />
             <div className="min-w-0 flex-1">
               <div className="font-medium text-primary">{t('operations.tracking.vehicle.driverName')}</div>
               <div className="truncate text-caption text-secondary">{t('operations.tracking.vehicle.driverMeta')}</div>
@@ -189,21 +199,21 @@ export function TrackingPage() {
           </div>
 
           {!rerouted ? (
-            <div className="rounded-card border border-ff-brand-100 bg-ff-ai-50 p-4">
+            <AgentCard className="p-4">
               <AgentTag>{t('operations.tracking.vehicle.agent')}</AgentTag>
               <p className="mt-2 text-body-md font-medium text-primary">{t('operations.tracking.vehicle.aiTitle')}</p>
               <div className="mt-3 flex gap-2">
                 <Button variant="dark" size="sm" icon="check">{t('operations.detail.approve')}</Button>
                 <Button variant="secondary" size="sm">{t('operations.dispatch.route.compare')}</Button>
               </div>
-            </div>
+            </AgentCard>
           ) : (
             <div className="flex items-start gap-2 rounded-card bg-ff-success-50 p-4 text-body-sm text-ff-success-700">
               <AiOrb size={18} />
               {t('operations.tracking.vehicle.approved')}
             </div>
           )}
-        </aside>
+        </Card>
       </div>
     </>
   )

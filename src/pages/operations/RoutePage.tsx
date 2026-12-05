@@ -1,10 +1,16 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, IconButton } from '../../components/ui/Button'
-import { OpsHeader } from '../../components/operations/OpsHeader'
-import { OpsMap, type OpsPath, type OpsPin } from '../../components/operations/OpsMap'
-import { AgentTag, AiOrb, CustomerTile, Initials, Segmented } from '../../components/operations/primitives'
-import { EditStopsModal } from '../../components/operations/OpsModals'
+import { PageHeader } from '../../components/ui/PageHeader'
+import { Card } from '../../components/ui/Card'
+import { AgentTag, AiOrb } from '../../components/ui/AgentCard'
+import { Avatar } from '../../components/ui/Avatar'
+import { Badge } from '../../components/ui/Badge'
+import { SegmentedControl } from '../../components/ui/Controls'
+import { DataTable } from '../../components/ui/DataTable'
+import { NetworkMap, type MapRoute, type MapPin } from '../../components/ui/NetworkMap'
+import { CustomerTile } from '../../components/operations/domain'
+import { EditStopsFlow } from '../../components/operations/OpsModals'
 import { useOverlayParam } from '../../hooks/useOverlayParam'
 import { CUSTOMERS, ROUTE_COMPARISON, ROUTE_STOPS } from '../../data/operations'
 import { cn } from '../../lib/cn'
@@ -15,9 +21,11 @@ const STOP_XY: [number, number][] = [
   [312, 178], [358, 204], [412, 233], [385, 285], [340, 298],
 ]
 
-const PINS: OpsPin[] = STOP_XY.map(([x, y], i) => ({ id: `s${i + 1}`, x, y, kind: 'stop', num: i + 1 }))
+type RouteRow = (typeof ROUTE_COMPARISON)[number]
 
-const PATHS: OpsPath[] = [
+const PINS: MapPin[] = STOP_XY.map(([x, y], i) => ({ id: `s${i + 1}`, x, y, kind: 'stop', num: i + 1 }))
+
+const PATHS: MapRoute[] = [
   { d: 'M203 349 L340 298 L385 285 L412 233 L358 204 L312 178 L234 135 L218 214 L200 233 L162 266 L200 323 Z', tone: 'current' },
   { d: 'M203 349 L200 323 L162 266 L200 233 L218 214 L234 135 L312 178 L358 204 L412 233 L385 285 L340 298 Z', tone: 'optimized' },
 ]
@@ -29,15 +37,15 @@ export function RoutePage() {
 
   return (
     <>
-      <OpsHeader
+      <PageHeader
         breadcrumb={t('operations.route.crumb')}
         title={t('operations.route.title')}
         actions={
           <>
-            <Segmented
+            <SegmentedControl
               label={t('operations.route.day')}
               value={day}
-              onChange={setDay}
+              onValueChange={setDay}
               options={[
                 { value: 'today', label: t('operations.route.days.today') },
                 { value: 'tomorrow', label: t('operations.route.days.tomorrow') },
@@ -50,8 +58,8 @@ export function RoutePage() {
         }
       />
 
-      <div className="grid gap-5 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <section className="flex min-w-0 flex-col rounded-card bg-subtle p-4">
+      <div className="grid gap-5 xl:grid-cols-[22.5rem_minmax(0,1fr)]">
+        <Card className="flex min-w-0 flex-col p-4">
           <div className="flex items-start justify-between gap-3 px-1 pt-1">
             <div>
               <h2 className="text-h2 text-primary">{t('operations.route.panel.title')}</h2>
@@ -60,19 +68,19 @@ export function RoutePage() {
             <IconButton icon="moreVertical" label={t('operations.common.more')} className="size-8 border-0 bg-transparent shadow-none" />
           </div>
           <div className="mt-4 flex items-center gap-3 rounded-card bg-surface p-3">
-            <Initials name="Emily Rodriguez" size={36} />
+            <Avatar name="Emily Rodriguez" size={36} tone="neutral" />
             <div className="min-w-0 flex-1">
               <div className="font-medium text-primary">Emily Rodriguez</div>
               <div className="truncate text-caption text-secondary">{t('operations.route.panel.driver')}</div>
             </div>
           </div>
-          <ol className="mt-3 flex max-h-[560px] flex-col overflow-y-auto">
+          <ol className="mt-3 flex max-h-140 flex-col overflow-y-auto">
             {ROUTE_STOPS.map((s) => {
               const c = CUSTOMERS[s.customer]
               return (
                 <li key={s.num} className="flex items-center gap-3 border-b border-line py-3 last:border-b-0">
                   <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-inverse text-caption font-semibold text-white tabular">{s.num}</span>
-                  <CustomerTile color={c.color} icon={c.icon} size={24} dark={c.dark} />
+                  <CustomerTile color={c.color} icon={c.icon} size={24} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-body-sm font-medium text-primary">{s.name} · {s.city}</div>
                     <div className={cn('truncate text-caption', s.note === 'movedUp' ? 'text-ff-brand-600' : s.note === 'late' ? 'text-ff-success-700' : 'text-secondary')}>
@@ -89,44 +97,36 @@ export function RoutePage() {
               )
             })}
           </ol>
-        </section>
+        </Card>
 
-        <section className="relative min-h-[640px] overflow-hidden rounded-card">
-          <OpsMap
+        <section className="relative min-h-160 overflow-hidden rounded-card">
+          <NetworkMap
             label={t('operations.route.map')}
             pins={PINS}
-            paths={PATHS}
+            routes={PATHS}
             height="h-full"
             legend={
               <>
                 <span className="inline-flex items-center gap-2"><span className="w-5 border-t-2 border-dotted border-ff-neutral-500" />{t('operations.route.legend.current', { mi: '86.0' })}</span>
-                <span className="inline-flex items-center gap-2"><span className="w-5 border-t-[3px] border-ff-brand-500" />{t('operations.route.legend.optimized', { mi: '79.8' })}</span>
+                <span className="inline-flex items-center gap-2"><span className="w-5 border-t-3 border-ff-brand-500" />{t('operations.route.legend.optimized', { mi: '79.8' })}</span>
               </>
             }
           />
-          <div className="absolute end-[6%] bottom-[4%] w-[min(440px,calc(100%-3rem))] rounded-card bg-surface p-5 shadow-drop-lg">
+          <div className="absolute end-[6%] bottom-[4%] w-[calc(100%-3rem)] max-w-110 rounded-card bg-surface p-5 shadow-drop-lg">
             <AgentTag>{t('operations.route.agent')}</AgentTag>
             <h2 className="mt-3 text-h2 text-primary">{t('operations.route.better.title')}</h2>
-            <table className="mt-3 w-full text-body-sm">
-              <thead>
-                <tr className="text-overline uppercase text-tertiary">
-                  <th scope="col" className="py-1.5 text-start font-medium">{t('operations.route.cols.metric')}</th>
-                  <th scope="col" className="py-1.5 text-end font-medium">{t('operations.route.cols.current')}</th>
-                  <th scope="col" className="py-1.5 text-end font-medium text-ff-brand-600">{t('operations.route.cols.optimized')}</th>
-                  <th scope="col" className="py-1.5 text-end font-medium">{t('operations.route.cols.change')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ROUTE_COMPARISON.map((r) => (
-                  <tr key={r.key} className="border-t border-line">
-                    <td className="py-2 text-primary">{t(`operations.route.metrics.${r.key}`)}</td>
-                    <td className="py-2 text-end tabular text-secondary">{r.current}</td>
-                    <td className="py-2 text-end tabular font-medium text-primary">{r.optimized}</td>
-                    <td className="py-2 text-end"><span className={cn('rounded-full px-2 py-0.5 text-caption font-medium tabular', r.good ? 'bg-ff-lime-50 text-ff-lime-700' : 'bg-ff-danger-50 text-ff-danger-700')}>{r.change}</span></td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <DataTable<RouteRow>
+              className="mt-3"
+              caption={t('operations.route.better.title')}
+              rows={[...ROUTE_COMPARISON]}
+              rowKey={(r) => r.key}
+              columns={[
+                { key: 'metric', header: t('operations.route.cols.metric'), cell: (r) => <span className="text-body-sm text-primary">{t(`operations.route.metrics.${r.key}`)}</span> },
+                { key: 'current', header: t('operations.route.cols.current'), align: 'end', cell: (r) => <span className="text-body-sm tabular text-secondary">{r.current}</span> },
+                { key: 'optimized', header: <span className="text-ff-brand-600">{t('operations.route.cols.optimized')}</span>, align: 'end', cell: (r) => <span className="text-body-sm font-medium tabular text-primary">{r.optimized}</span> },
+                { key: 'change', header: t('operations.route.cols.change'), align: 'end', cell: (r) => <Badge tone={r.good ? 'lime' : 'danger'} className="tabular">{r.change}</Badge> },
+              ]}
+            />
             <p className="mt-3 flex items-start gap-2 rounded-md bg-ff-ai-50 p-3 text-caption text-ff-brand-700">
               <AiOrb size={14} className="mt-0.5" />
               {t('operations.route.better.note')}
@@ -140,7 +140,7 @@ export function RoutePage() {
         </section>
       </div>
 
-      <EditStopsModal open={modal.isOpen('edit-stops')} onOpenChange={(o) => !o && modal.close()} />
+      <EditStopsFlow open={modal.isOpen('edit-stops')} onOpenChange={(o) => !o && modal.close()} />
     </>
   )
 }
