@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.vite/
+# third-party material from the extraction: kept local, never published
+docs/extraction/rea/
+docs/extraction/screens/
+docs/extraction/compare/side-by-side/

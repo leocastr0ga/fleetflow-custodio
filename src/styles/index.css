@@ -1,0 +1,38 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./theme.css";
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-primary);
+    background: var(--color-canvas);
+    -webkit-font-smoothing: antialiased;
+  }
+  html[dir="rtl"] {
+    --font-sans: var(--font-arabic);
+  }
+  html[dir="rtl"] [lang="en"] {
+    font-family: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  }
+  button, [role="button"] {
+    cursor: pointer;
+  }
+  button:disabled, [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: none;
+  }
+}
+
+@layer components {
+  .focus-ring:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+}
